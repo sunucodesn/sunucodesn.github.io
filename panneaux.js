@@ -181,17 +181,38 @@
       svg: carre(T('BUS', 30, W, 52)) }
   ];
 
-  P.forEach(function (p) {
-    p.html = '<svg viewBox="0 0 100 100" role="img" aria-label="' + p.nom.replace(/"/g, '') + '">' + p.svg + '</svg>';
+  function panneauTexte(lignes, h) {
+    var y0 = 50 - (lignes.length - 1) * h * 0.6, t = '';
+    lignes.forEach(function (l, i) { t += T(l[0], l[1], W, y0 + i * h * 1.2); });
+    return carre(t);
+  }
+  P.push(
+    { id: 'arret-trottoir', svg: panneauTexte([['ARRÊT', 15], ['AUTORISÉ', 15], ['SUR', 15], ['TROTTOIR', 15]], 16) },
+    { id: 'section-peage', svg: '<rect x="3" y="22" width="94" height="24" rx="3" fill="' + B + '"/><rect x="3" y="54" width="94" height="24" rx="3" fill="' + B + '"/>' + T('Section à péage', 12, W, 34) + T('1500 m', 15, W, 66) },
+    { id: 'gare-peage', svg: '<rect x="3" y="14" width="94" height="40" rx="3" fill="' + B + '"/><rect x="3" y="60" width="94" height="24" rx="3" fill="' + B + '"/>' + T('Gare de', 13, W, 27) + T('péage', 13, W, 42) + T('2000 m', 15, W, 72) }
+  );
+
+  var DEF = {};
+  P.forEach(function (p) { DEF[p.id] = p; });
+  function attr(t) { return String(t).replace(/"/g, '&quot;'); }
+
+  var LISTE = (window.SCSN_LISTE || []).map(function (e) {
+    var d = DEF[e.id] || {};
+    var p = { id: e.id, cat: e.cat, nom: e.nom || d.nom, desc: e.desc || d.desc };
+    p.html = e.img
+      ? '<img src="img/panneaux/' + e.id + '.png" alt="' + attr(p.nom) + '" loading="lazy" decoding="async">'
+      : '<svg viewBox="0 0 100 100" role="img" aria-label="' + attr(p.nom) + '">' + d.svg + '</svg>';
+    return p;
   });
 
-  window.SCSN_PANNEAUX = P;
+  window.SCSN_PANNEAUX = LISTE;
   window.SCSN_CATS = [
     { id: 'danger', nom: 'Danger' },
+    { id: 'pn', nom: 'Passage à niveau' },
     { id: 'priorite', nom: 'Priorité' },
-    { id: 'interdiction', nom: 'Interdiction' },
-    { id: 'fin', nom: 'Fin d’interdiction' },
-    { id: 'obligation', nom: 'Obligation' },
+    { id: 'interdiction', nom: 'Interdiction et fin d’interdiction' },
+    { id: 'arret', nom: 'Arrêt et stationnement' },
+    { id: 'obligation', nom: 'Obligation et fin d’obligation' },
     { id: 'indication', nom: 'Indication' }
   ];
 })();

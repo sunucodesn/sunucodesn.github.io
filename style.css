@@ -50,3 +50,5 @@ h1{margin:0;font-size:22px}
 .detail p{margin:0;font-size:16px;line-height:1.55;color:#2A3A52}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pager a{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none}
+.sign-img img{width:84px;height:84px;object-fit:contain;display:block}
+.detail-img img{width:200px;height:200px;object-fit:contain;display:block}
