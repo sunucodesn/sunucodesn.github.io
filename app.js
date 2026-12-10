@@ -5,12 +5,13 @@
     cours: '<path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4Z"/><path d="M20 5h-4a2 2 0 0 0-2 2"/><path d="M20 5v13h-6"/>',
     tests: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="m9 12 2 2 4-4"/>',
     examen: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M10 2h4"/>'
+    , series: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M10 2h4"/>'
   };
   var SECTIONS = [
     { id: 'panneaux', titre: 'Panneaux', sous: (window.SCSN_PANNEAUX || []).length + ' panneaux en images' },
     { id: 'cours', titre: 'Cours', sous: 'Les règles expliquées' },
     { id: 'tests', titre: 'Tests', sous: 'Questions sur les panneaux' },
-    { id: 'examen', titre: 'Examen blanc', sous: 'Comme le jour J' }
+    { id: 'series', titre: 'Examen blanc', sous: 'Séries B1 à B12' }
   ];
   var BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
   var view = document.getElementById('view');
@@ -111,6 +112,10 @@
       window.SCSN_TESTS.lancer(view, entete, parts[1]);
     } else if (r === 'tests') {
       window.SCSN_TESTS.liste(view, entete);
+    } else if (r === 'series' && parts[1]) {
+      window.SCSN_SERIES_UI.lancer(view, entete, decodeURIComponent(parts[1]));
+    } else if (r === 'series' || r === 'examen') {
+      window.SCSN_SERIES_UI.liste(view, entete);
     } else {
       view.innerHTML = r && TITRES[r] ? page(TITRES[r]) : accueil();
     }
