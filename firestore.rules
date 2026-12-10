@@ -4,7 +4,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function connecte() { return request.auth != null; }
     function moi(uid) { return connecte() && request.auth.uid == uid; }
-    function admin() { return connecte() && request.auth.token.email == 'ADMIN_TEL@sunucodesn.app'; }
+    function admin() { return connecte() && request.auth.token.email == '776068552@sunucodesn.app'; }
     function chemin(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
     function profil(uid) { return get(chemin('users', uid)).data; }
     function ecoleActive(eid) { return exists(chemin('ecoles', eid)) && get(chemin('ecoles', eid)).data.abonnementJusqua > request.time; }

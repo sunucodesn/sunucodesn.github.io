@@ -8,4 +8,4 @@ window.SCSN_FIREBASE = {
   appId: '1:740611478847:web:522b1a3272535f56426f8a'
 };
 // Numéro du propriétaire : compte administrateur (validation des paiements).
-window.SCSN_ADMIN_TEL = 'A_REMPLIR';
+window.SCSN_ADMIN_TEL = '776068552';
