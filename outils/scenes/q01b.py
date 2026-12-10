@@ -1,0 +1,17 @@
+from scene import *
+s=Scene(cam=2.4,hor=150)
+s.route(larg=8,dmax=13,ligne='tirets')
+s.add(9000,s.bande(-90,90,13,24,'#6E737A')+s.bande(-90,90,13,24,'url(#voile)'))
+s.add(8999,s.bande(-5,5,24,300,'#6E737A')+s.bande(-0.07,0.07,24,300,'#FFFFFF'))
+s.add(8998,s.bande(-90,-4.5,19,19.25,'#FFFFFF'))
+s.add(12.6,s.bande(0.15,3.9,12.2,12.8,'#FFFFFF'))      # bande blanche
+s.glissiere(9,26,160)
+s.immeuble(-9,55,larg=9,haut=16)
+s.arbres(-7,[70,95,130],taille=1.6); s.arbres(11,[30,38,48,60,80,110],taille=2.0,couleur='#2F5E2C'); s.arbres(-14,[40],taille=1.8,couleur='#2F5E2C')
+s.voiture(-2.2,75,'#E8E8E8',arriere=False)
+s.panneau(4.5,32,rond_int(''),taille=0.7)
+s.fleche_dir(6.5,30,'CHARTRES',coul='#2D4E86',txtc='#fff',larg=3.6,h=2.3)
+s.fleche_dir(6.5,31,'EVRY',coul='#F2C230',larg=2.8,h=3.4)
+s.panneau(5.6,7.0,STOP,taille=1.05)
+s.retro()
+open('q01b.svg','w').write(s.svg())
