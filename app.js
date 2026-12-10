@@ -7,7 +7,7 @@
     examen: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2"/><path d="M10 2h4"/>'
   };
   var SECTIONS = [
-    { id: 'panneaux', titre: 'Panneaux', sous: 'Les panneaux en images' },
+    { id: 'panneaux', titre: 'Panneaux', sous: (window.SCSN_PANNEAUX || []).length + ' panneaux en images' },
     { id: 'cours', titre: 'Cours', sous: 'Les règles expliquées' },
     { id: 'tests', titre: 'Tests', sous: 'Séries de questions' },
     { id: 'examen', titre: 'Examen blanc', sous: 'Comme le jour J' }
@@ -38,12 +38,78 @@
       '<div class="card empty">Cette partie arrive bientôt.</div>';
   }
 
+  var filtre = { cat: 'tous', q: '' };
+
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function entete(titre, retour) {
+    return '<div class="page-h"><a class="back" href="' + (retour || '#/') + '" aria-label="Retour">' + BACK + '</a><h1>' + titre + '</h1></div>';
+  }
+
+  function listePanneaux() {
+    var cats = [{ id: 'tous', nom: 'Tous' }].concat(window.SCSN_CATS);
+    var chips = cats.map(function (c) {
+      return '<button type="button" class="chip' + (filtre.cat === c.id ? ' on' : '') + '" data-cat="' + c.id + '" aria-pressed="' + (filtre.cat === c.id) + '">' + c.nom + '</button>';
+    }).join('');
+    return entete('Les panneaux') +
+      '<label class="search"><span class="sr">Chercher un panneau</span><input id="q" type="search" placeholder="Chercher un panneau" value="' + esc(filtre.q) + '" autocomplete="off"></label>' +
+      '<div class="chips" role="group" aria-label="Familles de panneaux">' + chips + '</div>' +
+      '<div id="grille"></div>';
+  }
+
+  function sansAccent(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+  function remplirGrille() {
+    var g = document.getElementById('grille'); if (!g) return;
+    var q = sansAccent(filtre.q.trim());
+    var html = window.SCSN_CATS.map(function (c) {
+      if (filtre.cat !== 'tous' && filtre.cat !== c.id) return '';
+      var items = window.SCSN_PANNEAUX.filter(function (p) { return p.cat === c.id && (!q || sansAccent(p.nom).indexOf(q) >= 0); });
+      if (!items.length) return '';
+      return '<h2 class="cat-h">' + c.nom + ' <span>' + items.length + '</span></h2><div class="signs">' + items.map(function (p) {
+        return '<a class="card sign" href="#/panneaux/' + p.id + '"><span class="sign-img">' + p.html + '</span><span class="sign-nom">' + p.nom + '</span></a>';
+      }).join('') + '</div>';
+    }).join('');
+    g.innerHTML = html || '<div class="card empty">Aucun panneau trouvé.</div>';
+  }
+
+  function brancherPanneaux() {
+    var q = document.getElementById('q');
+    q.addEventListener('input', function () { filtre.q = q.value; remplirGrille(); });
+    document.querySelectorAll('.chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        filtre.cat = b.getAttribute('data-cat');
+        document.querySelectorAll('.chip').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+        remplirGrille();
+      });
+    });
+    remplirGrille();
+  }
+
+  function detailPanneau(id) {
+    var P = window.SCSN_PANNEAUX, i = -1;
+    for (var k = 0; k < P.length; k++) if (P[k].id === id) i = k;
+    if (i < 0) return null;
+    var p = P[i], cat = window.SCSN_CATS.filter(function (c) { return c.id === p.cat; })[0];
+    var prev = P[(i - 1 + P.length) % P.length], next = P[(i + 1) % P.length];
+    return entete(cat.nom, '#/panneaux') +
+      '<article class="card detail"><div class="detail-img">' + p.html + '</div><h2>' + p.nom + '</h2><p>' + p.desc + '</p></article>' +
+      '<div class="pager"><a class="card" href="#/panneaux/' + prev.id + '">‹ Précédent</a><a class="card" href="#/panneaux/' + next.id + '">Suivant ›</a></div>';
+  }
+
   var TITRES = { panneaux: 'Panneaux', cours: 'Cours', tests: 'Tests', examen: 'Examen blanc',
     series: 'Séries', progres: 'Progrès', reglages: 'Réglages' };
 
   function route() {
-    var r = (location.hash || '#/').slice(2).split('/')[0];
-    view.innerHTML = r && TITRES[r] ? page(TITRES[r]) : accueil();
+    var parts = (location.hash || '#/').slice(2).split('/'), r = parts[0];
+    if (r === 'panneaux' && parts[1]) {
+      var d = detailPanneau(parts[1]);
+      if (d) view.innerHTML = d; else { view.innerHTML = listePanneaux(); brancherPanneaux(); }
+    } else if (r === 'panneaux') {
+      view.innerHTML = listePanneaux(); brancherPanneaux();
+    } else {
+      view.innerHTML = r && TITRES[r] ? page(TITRES[r]) : accueil();
+    }
     var tab = '/' + (r || '');
     document.querySelectorAll('.nav a').forEach(function (a) {
       var on = a.getAttribute('data-tab') === tab || (tab === '/' && a.getAttribute('data-tab') === '/');
