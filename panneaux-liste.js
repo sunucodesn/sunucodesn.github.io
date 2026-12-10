@@ -1105,6 +1105,27 @@ window.SCSN_LISTE = [
 "img": 1
 },
 {
+"id": "aire-pietonne",
+"cat": "indication",
+"nom": "Aire piétonne",
+"desc": "Zone réservée aux piétons. Les véhicules autorisés y roulent au pas (très lentement) et laissent la priorité aux piétons.",
+"img": 1
+},
+{
+"id": "fin-aire-pietonne",
+"cat": "indication",
+"nom": "Fin d’aire piétonne",
+"desc": "L’aire piétonne s’arrête ici. Les règles normales de circulation reviennent.",
+"img": 1
+},
+{
+"id": "zone-rencontre",
+"cat": "indication",
+"nom": "Zone de rencontre",
+"desc": "Piétons, vélos et voitures partagent la rue. Vitesse maximale 20 km/h, et les piétons sont prioritaires.",
+"img": 1
+},
+{
 "id": "fin-zone-rencontre",
 "cat": "indication",
 "nom": "Fin de zone de rencontre",
