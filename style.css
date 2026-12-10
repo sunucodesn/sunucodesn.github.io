@@ -150,3 +150,14 @@ button.btn-2{border:2px solid var(--navy)}
 .pay{padding:16px;display:flex;flex-direction:column;gap:6px;font-size:15px}
 .pay .ref{color:var(--muted);font-size:13px;word-break:break-all}
 .pay .pager{margin-top:6px}
+.permis-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.permis{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px;text-decoration:none;text-align:center}
+.permis-img svg{width:100%;max-width:120px;height:auto;display:block}
+.permis b{font-size:17px}.permis small{color:var(--muted);font-size:13px}
+.permis-big svg{width:70%;max-width:220px;height:auto;display:block;margin:0 auto 8px}
+.permis-txt{padding:14px 16px;font-size:15px;line-height:1.5}
+.docs{margin:0;padding:14px 16px 14px 36px;font-size:15px;line-height:1.5}
+.docs li{margin:4px 0}
+.permis-banner{display:flex;align-items:center;gap:14px;padding:14px 16px;text-decoration:none;margin-top:12px}
+.permis-banner .ico svg{width:30px;height:30px}
+.permis-banner b{display:block;font-size:16px}.permis-banner small{color:var(--muted);font-size:13px}

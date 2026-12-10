@@ -31,7 +31,8 @@
       '<div class="prog-row"><span class="prog-label">Ta progression</span><span class="prog-val">' + p + ' %</span></div>' +
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><i style="width:' + p + '%"></i></div>' +
       '<a class="btn" href="#/' + (p === 0 ? 'panneaux' : 'tests') + '">' + (p === 0 ? 'Commencer' : 'Continuer') + '</a>' +
-      '</section><div class="tiles">' + tuiles + '</div>';
+      '</section><div class="tiles">' + tuiles + '</div>' +
+      '<a class="card permis-banner" href="#/permis"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg></span><span><b>Documents du permis</b><small>Permis A, B, C, D : ce qu’il faut fournir</small></span></a>';
   }
 
   function page(titre) {
@@ -116,6 +117,8 @@
       window.SCSN_TESTS.liste(view, entete);
     } else if (r === 'series' && parts[1]) {
       window.SCSN_SERIES_UI.lancer(view, entete, decodeURIComponent(parts[1]));
+    } else if (r === 'permis') {
+      if (parts[1]) window.SCSN_PERMIS.detail(view, entete, parts[1]); else window.SCSN_PERMIS.liste(view, entete);
     } else if (r === 'series' || r === 'examen') {
       window.SCSN_SERIES_UI.liste(view, entete);
     } else {

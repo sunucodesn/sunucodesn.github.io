@@ -345,9 +345,8 @@
       '<h2 class="cat-h">Séries</h2><div class="series-grid">' + (window.SCSN_SERIES || []).map(function (s) {
         var r = se[s.id]; return '<a class="card serie" href="#/series/' + s.id + '"><b>Série ' + s.id + '</b><span class="test-score' + (r && r.fautes <= 5 ? ' ok' : r ? ' ko' : '') + '">' + (r ? r.fautes + ' faute' + (r.fautes > 1 ? 's' : '') : '—') + '</span></a>';
       }).join('') + '</div>' +
-      '<h2 class="cat-h">Tests de panneaux</h2><div class="list">' + cats.map(function (c) {
-        var v = l.tests[c.id]; return '<a class="card test-row" href="#/tests/' + c.id + '"><div><b>' + c.nom + '</b></div><span class="test-score' + (v >= 80 ? ' ok' : '') + '">' + (v != null ? v + ' %' : '—') + '</span></a>';
-      }).join('') + '</div>' + (E.user ? '' : '<div class="card empty">Crée un compte pour garder tes progrès sur tous tes téléphones.</div><a class="btn" href="#/compte/inscription">Créer un compte</a>');
+      '<h2 class="cat-h">Tests et documents</h2><a class="card test-row" href="#/tests"><span><b>Tests de panneaux</b><small>Danger, passage à niveau, priorité…</small></span><span class="test-score' + (l.progression >= 80 ? ' ok' : '') + '">' + l.progression + ' %</span></a>' +
+      '<a class="card test-row" href="#/permis"><span><b>Documents du permis</b><small>Permis A, B, C, D</small></span><span class="test-score">›</span></a>' + (E.user ? '' : '<div class="card empty">Crée un compte pour garder tes progrès sur tous tes téléphones.</div><a class="btn" href="#/compte/inscription">Créer un compte</a>');
   }
 
   window.SCSN_COMPTE = {
