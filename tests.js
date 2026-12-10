@@ -97,7 +97,7 @@
         if (etat.i >= etat.qs.length) {
           var sc = scores(), pc = Math.round(bonnes() / etat.qs.length * 100);
           sc[etat.id] = Math.max(sc[etat.id] || 0, pc);
-          localStorage.setItem(CLE, JSON.stringify(sc)); majProgression();
+          localStorage.setItem(CLE, JSON.stringify(sc)); majProgression(); if (window.SCSN_COMPTE) window.SCSN_COMPTE.sync();
         }
         afficher(view, entete); window.scrollTo(0, 0);
       };

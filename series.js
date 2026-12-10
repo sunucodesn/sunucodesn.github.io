@@ -11,6 +11,8 @@
   function arreter() { if (minuteur) { clearInterval(minuteur); minuteur = null; } }
   function duree(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ' : ' + ('0' + s % 60).slice(-2); }
 
+  function acces(s) { return s.gratuit || (window.SCSN_COMPTE && window.SCSN_COMPTE.aAcces(s)); }
+  function prix() { return ((window.SCSN_COMPTE && window.SCSN_COMPTE.prix.serie) || 150) + ' F'; }
   function liste(entete) {
     var r = resultats();
     return entete('Séries') +
@@ -19,7 +21,9 @@
         var pret = s.questions.length > 0, res = r[s.id], etiq;
         if (!pret) etiq = '<span class="test-score">Bientôt</span>';
         else if (res) etiq = '<span class="test-score' + (res.fautes <= MAX_FAUTES ? ' ok' : '') + '">' + res.fautes + ' faute' + (res.fautes > 1 ? 's' : '') + '</span>';
-        else etiq = '<span class="test-score ok">' + (s.gratuit ? 'Gratuit' : '150 F') + '</span>';
+        else if (s.gratuit) etiq = '<span class="test-score ok">Gratuit</span>';
+        else if (acces(s)) etiq = '<span class="test-score ok">Débloquée</span>';
+        else etiq = '<span class="test-score">🔒 ' + prix() + '</span>';
         return pret ? '<a class="card serie" href="#/series/' + s.id + '"><b>Série ' + s.id + '</b>' + etiq + '</a>'
           : '<div class="card serie off" aria-disabled="true"><b>Série ' + s.id + '</b>' + etiq + '</div>';
       }).join('') + '</div>';
@@ -87,6 +91,7 @@
     var r = resultats(), f = fautes();
     if (!r[etat.s.id] || f < r[etat.s.id].fautes) r[etat.s.id] = { fautes: f };
     localStorage.setItem(CLE, JSON.stringify(r));
+    if (window.SCSN_COMPTE) window.SCSN_COMPTE.sync();
   }
 
   function resultat(view) {
@@ -127,6 +132,7 @@
     lancer: function (view, entete, id) {
       var s = serie(id);
       if (!s || !s.questions.length) { arreter(); view.innerHTML = liste(entete); return; }
+      if (!acces(s)) { arreter(); window.SCSN_COMPTE.verrou(view, entete, s); return; }
       demarrer(s); examen(view);
     },
     resultats: resultats

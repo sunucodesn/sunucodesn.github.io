@@ -103,7 +103,9 @@
 
   function route() {
     var parts = (location.hash || '#/').slice(2).split('/'), r = parts[0];
-    if (r === 'panneaux' && parts[1]) {
+    if (window.SCSN_COMPTE && window.SCSN_COMPTE.route(r, parts, view, entete)) {
+      // écrans du compte
+    } else if (r === 'panneaux' && parts[1]) {
       var d = detailPanneau(parts[1]);
       if (d) view.innerHTML = d; else { view.innerHTML = listePanneaux(); brancherPanneaux(); }
     } else if (r === 'panneaux') {
@@ -128,6 +130,11 @@
     window.scrollTo(0, 0);
   }
 
+  window.SCSN_REROUTE = function () {
+    var parts = (location.hash || '#/').slice(2).split('/'), r = parts[0];
+    if (r === 'series' && parts[1] && !document.querySelector('.lock')) return;
+    if (['', 'reglages', 'series', 'examen', 'ecole', 'paiements', 'admin', 'payer', 'rejoindre', 'progres', 'compte'].indexOf(r) >= 0) route();
+  };
   window.addEventListener('hashchange', route);
   route();
 })();

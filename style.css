@@ -113,3 +113,40 @@ button.btn{border:0;font:inherit;font-weight:700;cursor:pointer;width:100%}
 .test-score.ko{background:#FDE8E9;color:#E31B23}
 .result .q-top{margin-bottom:8px}
 button.btn-2{border:2px solid var(--navy)}
+/* Comptes, auto-écoles, paiements */
+.test-score.ko{background:#FDE8E9;color:#C21820}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg a{min-height:40px;display:flex;align-items:center;justify-content:center;border-radius:9px;font-weight:700;font-size:14px;text-decoration:none;color:var(--muted)}
+.seg a.on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.form{padding:18px;display:flex;flex-direction:column;gap:14px}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#2A3A52}
+.fld input{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;font-weight:400;background:#fff;color:var(--text)}
+.fld input:focus{outline:2px solid var(--green);outline-offset:1px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.types label{position:relative}
+.types input{position:absolute;opacity:0}
+.types span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:8px;border:2px solid var(--line);border-radius:12px;font-weight:700;font-size:14px;cursor:pointer}
+.types input:checked+span{border-color:var(--navy);background:var(--soft);color:var(--navy)}
+.types input:focus-visible+span{outline:2px solid var(--green)}
+.msg{margin:0;min-height:1em;color:#C21820;font-size:14px;font-weight:600}
+.msg.ok{color:var(--green)}
+.btn:disabled{opacity:.6}
+.info{padding:16px;display:flex;flex-direction:column;gap:4px}
+.info b{font-size:17px}.info span{color:var(--muted);font-size:14px}
+.list{display:flex;flex-direction:column;gap:10px}
+.list button.card{border:0;font:inherit;text-align:left;width:100%;cursor:pointer;color:inherit}
+.lock{padding:26px 20px;text-align:center}
+.lock-ico{font-size:40px}.lock h2{margin:6px 0}.lock p{margin:0;line-height:1.5;color:#2A3A52}
+.code-new{padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.code-new span{color:var(--muted);font-size:14px;font-weight:600}
+.code-new b{font-size:34px;letter-spacing:6px;font-family:ui-monospace,Menlo,monospace}
+.mono{font-family:ui-monospace,Menlo,monospace;letter-spacing:2px;font-size:17px}
+.eleve{padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.eleve small{display:block;color:var(--muted);font-size:13px}
+.ev{text-align:right}.ev small{font-size:12px}
+.pct{font-size:20px;font-weight:800;color:var(--navy)}
+.info .pct{font-size:24px}
+.steps{margin:0;padding:16px 16px 16px 36px;line-height:1.55;display:flex;flex-direction:column;gap:6px}
+.pay{padding:16px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.pay .ref{color:var(--muted);font-size:13px;word-break:break-all}
+.pay .pager{margin-top:6px}

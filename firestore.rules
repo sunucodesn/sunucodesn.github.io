@@ -1,0 +1,81 @@
+rules_version = '2';
+// SUNU CODE SN — règles de sécurité Firestore.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() { return request.auth != null; }
+    function moi(uid) { return connecte() && request.auth.uid == uid; }
+    function admin() { return connecte() && request.auth.token.email == 'ADMIN_TEL@sunucodesn.app'; }
+    function chemin(c, id) { return /databases/$(database)/documents/$(c)/$(id); }
+    function profil(uid) { return get(chemin('users', uid)).data; }
+    function ecoleActive(eid) { return exists(chemin('ecoles', eid)) && get(chemin('ecoles', eid)).data.abonnementJusqua > request.time; }
+    function changes() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function texte(v, max) { return v is string && v.size() <= max; }
+
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if admin();
+    }
+
+    match /users/{uid} {
+      allow read: if moi(uid) || admin() || (connecte() && resource.data.get('ecoleId', '') == request.auth.uid);
+      allow create: if moi(uid)
+        && request.resource.data.keys().hasOnly(['nom', 'tel', 'role', 'createdAt'])
+        && request.resource.data.role in ['eleve', 'ecole']
+        && texte(request.resource.data.nom, 60) && texte(request.resource.data.tel, 12);
+      allow update: if admin()
+        || (moi(uid) && changes().hasOnly(['nom']) && texte(request.resource.data.nom, 60))
+        || (moi(uid) && resource.data.role == 'eleve' && !('ecoleId' in resource.data)
+            && changes().hasOnly(['ecoleId', 'code'])
+            && getAfter(chemin('codes', request.resource.data.code)).data.eleveUid == uid
+            && getAfter(chemin('codes', request.resource.data.code)).data.ecoleId == request.resource.data.ecoleId);
+    }
+
+    match /ecoles/{eid} {
+      allow read: if connecte();
+      allow create: if moi(eid) && getAfter(chemin('users', eid)).data.role == 'ecole'
+        && request.resource.data.keys().hasOnly(['nom', 'nomLower', 'ville', 'tel', 'abonnementJusqua', 'createdAt'])
+        && texte(request.resource.data.nom, 60) && texte(request.resource.data.ville, 40)
+        && texte(request.resource.data.nomLower, 60)
+        && request.resource.data.abonnementJusqua <= request.time + duration.value(15, 'd');
+      allow update: if admin()
+        || (moi(eid) && changes().hasOnly(['nom', 'nomLower', 'ville']) && texte(request.resource.data.nom, 60)
+            && texte(request.resource.data.nomLower, 60));
+    }
+
+    match /codes/{code} {
+      allow get: if connecte();
+      allow list: if admin() || (connecte() && resource.data.ecoleId == request.auth.uid);
+      allow create: if connecte() && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['ecoleId', 'utilise', 'createdAt'])
+        && request.resource.data.ecoleId == request.auth.uid && request.resource.data.utilise == false
+        && ecoleActive(request.auth.uid);
+      allow update: if connecte() && resource.data.utilise == false
+        && changes().hasOnly(['utilise', 'eleveUid', 'utiliseLe'])
+        && request.resource.data.utilise == true && request.resource.data.eleveUid == request.auth.uid
+        && profil(request.auth.uid).role == 'eleve'
+        && getAfter(chemin('users', request.auth.uid)).data.code == code;
+      allow delete: if connecte() && resource.data.ecoleId == request.auth.uid && resource.data.utilise == false;
+    }
+
+    match /progres/{uid} {
+      allow read: if moi(uid) || admin()
+        || (connecte() && profil(uid).get('ecoleId', '') == request.auth.uid && ecoleActive(request.auth.uid));
+      allow write: if moi(uid) && request.resource.data.keys().hasOnly(['progression', 'tests', 'series', 'maj']);
+    }
+
+    match /acces/{uid} {
+      allow read: if moi(uid) || admin();
+      allow write: if admin();
+    }
+
+    match /paiements/{pid} {
+      allow read: if admin() || (connecte() && resource.data.uid == request.auth.uid);
+      allow create: if connecte() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.statut == 'attente'
+        && request.resource.data.keys().hasOnly(['uid', 'nom', 'tel', 'type', 'serie', 'montant', 'ref', 'statut', 'createdAt'])
+        && request.resource.data.type in ['serie', 'mois', 'ecole']
+        && texte(request.resource.data.ref, 80) && texte(request.resource.data.nom, 60);
+      allow update: if admin();
+    }
+  }
+}
