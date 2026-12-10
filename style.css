@@ -89,7 +89,7 @@ button.btn{border:0;font:inherit;font-weight:700;cursor:pointer;width:100%}
 .exam-top b{flex:1;font-size:17px}
 .chrono{font-variant-numeric:tabular-nums;font-weight:700;min-width:56px;text-align:right}
 .q-box{padding:0;overflow:hidden;display:flex;flex-direction:column;gap:8px;padding-bottom:16px}
-.q-photo{width:100%;aspect-ratio:860/494;object-fit:cover;display:block;background:#E6E9EF}
+.q-photo{width:100%;aspect-ratio:860/494;object-fit:cover;background:#7FB6E8;display:block;background:#E6E9EF}
 .q-photo.vide{display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:600;font-size:14px}
 .q-head{display:flex;align-items:center;gap:10px;padding:8px 16px 0}
 .q-head b{font-size:18px}
