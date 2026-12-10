@@ -52,3 +52,31 @@ h1{margin:0;font-size:22px}
 .pager a{min-height:48px;display:flex;align-items:center;justify-content:center;font-weight:700;text-decoration:none}
 .sign-img img{width:84px;height:84px;object-fit:contain;display:block}
 .detail-img img{width:200px;height:200px;object-fit:contain;display:block}
+.intro{margin:0;color:#2A3A52;font-size:15px;line-height:1.5}
+.test-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;text-decoration:none;min-height:64px}
+.test-row b{display:block;font-size:16px}
+.test-row small{color:var(--muted);font-size:13px}
+.test-score{flex:none;font-weight:700;font-size:14px;color:var(--muted);background:var(--line);border-radius:12px;padding:6px 10px}
+.test-score.ok{background:#E3F4EA;color:var(--green)}
+.q-top{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--muted)}
+.q-card{padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.q-txt{margin:0;font-size:18px;font-weight:700;text-align:center}
+.answers{display:flex;flex-direction:column;gap:10px}
+.answer{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 14px;border:2px solid transparent;font:inherit;font-size:16px;text-align:left;color:var(--text);cursor:pointer}
+.answer:disabled{cursor:default;opacity:1}
+.lettre{flex:none;width:32px;height:32px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:700}
+.answer.good{border-color:var(--green);background:#E3F4EA}
+.answer.good .lettre{background:var(--green);color:#fff}
+.answer.bad{border-color:#E31B23;background:#FDE8E9}
+.answer.bad .lettre{background:#E31B23;color:#fff}
+.feedback{padding:16px;border-left:5px solid}
+.feedback.good{border-color:var(--green)}
+.feedback.bad{border-color:#E31B23}
+.feedback p{margin:6px 0 0;line-height:1.5}
+.result{padding:24px;text-align:center}
+.result .big{font-size:44px;font-weight:800}
+.result.good .big{color:var(--green)}
+.result.bad .big{color:#E31B23}
+.result p{margin:8px 0 0}
+button.btn{border:0;font:inherit;font-weight:700;cursor:pointer;width:100%}
+.btn-2{background:#fff;color:var(--navy);border:2px solid var(--navy)}

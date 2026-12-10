@@ -9,7 +9,7 @@
   var SECTIONS = [
     { id: 'panneaux', titre: 'Panneaux', sous: (window.SCSN_PANNEAUX || []).length + ' panneaux en images' },
     { id: 'cours', titre: 'Cours', sous: 'Les règles expliquées' },
-    { id: 'tests', titre: 'Tests', sous: 'Séries de questions' },
+    { id: 'tests', titre: 'Tests', sous: 'Questions sur les panneaux' },
     { id: 'examen', titre: 'Examen blanc', sous: 'Comme le jour J' }
   ];
   var BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
@@ -107,6 +107,10 @@
       if (d) view.innerHTML = d; else { view.innerHTML = listePanneaux(); brancherPanneaux(); }
     } else if (r === 'panneaux') {
       view.innerHTML = listePanneaux(); brancherPanneaux();
+    } else if (r === 'tests' && parts[1]) {
+      window.SCSN_TESTS.lancer(view, entete, parts[1]);
+    } else if (r === 'tests') {
+      window.SCSN_TESTS.liste(view, entete);
     } else {
       view.innerHTML = r && TITRES[r] ? page(TITRES[r]) : accueil();
     }
