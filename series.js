@@ -19,7 +19,7 @@
         var pret = s.questions.length > 0, res = r[s.id], etiq;
         if (!pret) etiq = '<span class="test-score">Bientôt</span>';
         else if (res) etiq = '<span class="test-score' + (res.fautes <= MAX_FAUTES ? ' ok' : '') + '">' + res.fautes + ' faute' + (res.fautes > 1 ? 's' : '') + '</span>';
-        else etiq = '<span class="test-score ok">' + (s.gratuit ? 'Gratuit' : 'À faire') + '</span>';
+        else etiq = '<span class="test-score ok">' + (s.gratuit ? 'Gratuit' : '150 F') + '</span>';
         return pret ? '<a class="card serie" href="#/series/' + s.id + '"><b>Série ' + s.id + '</b>' + etiq + '</a>'
           : '<div class="card serie off" aria-disabled="true"><b>Série ' + s.id + '</b>' + etiq + '</div>';
       }).join('') + '</div>';

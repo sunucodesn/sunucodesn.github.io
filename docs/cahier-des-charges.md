@@ -8,7 +8,7 @@
 ## Trois types d'utilisateurs
 1. **Auto-école** : s'inscrit, paie 10 000 ou 15 000 F par mois, reçoit des codes à donner à ses élèves, voit la progression de chaque élève.
 2. **Élève d'une auto-école** : cherche son auto-école par son nom, entre le code, rejoint l'auto-école. Paie 1 500 F pour 1 mois d'accès aux séries / examen blanc. Sa progression est visible par son auto-école.
-3. **Élève libre** (sans auto-école) : panneaux et tests ; séries B1 et B2 gratuites ; B3 à B12 : 150 F par série, payées par Wave ou Orange Money au numéro du propriétaire.
+3. **Élève libre** (sans auto-école) : panneaux et tests ; séries B1, B2 et B3 gratuites ; B4 à B12 : 150 F par série, payées par Wave ou Orange Money au numéro du propriétaire.
 
 ## Ordre de travail
 1. Accueil (fait)

@@ -73,7 +73,7 @@
       q(b2 + '24.svg', 'J’entre dans la ville de Thiès.', [g('Je dois réduire ma vitesse', ON)], 'A', 'Le panneau d’entrée de ville marque le début de l’agglomération : la vitesse est limitée à 50 km/h.'),
       q(null, 'En ville, j’utilise le klaxon', [g('', ['seulement en cas de danger', 'pour dire aux autres d’avancer'], true)], 'A', 'En ville, le klaxon sert seulement à prévenir d’un danger.')
     ] },
-    { id: 'B3', gratuit: false, questions: [
+    { id: 'B3', gratuit: true, questions: [
       q(b3 + '01.svg', "Ce panneau annonce", [g("", ["un virage dangereux à droite", "un virage dangereux à gauche"], true)], 'A', "Le haut de la flèche part vers la droite : le virage tourne à droite. Je ralentis avant."),
       q(b3 + '02.svg', "Une bosse traverse la route.", [g("Je ralentis avant de passer dessus", ON)], 'A', "Le panneau dos-d’âne annonce une bosse. Je ralentis pour garder le contrôle et ne pas abîmer la voiture."),
       q(b3 + '03.svg', "J’arrive au stop. La voiture bleue est encore loin.", [g("Je peux passer sans m’arrêter", ON), g("Je marque l’arrêt à la ligne blanche", ON)], 'BC', "Au stop, l’arrêt complet à la ligne est toujours obligatoire, même si les autres véhicules sont loin."),
