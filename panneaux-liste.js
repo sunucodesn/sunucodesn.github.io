@@ -197,21 +197,6 @@ window.SCSN_LISTE = [
 "img": 1
 },
 {
-"id": "intersection-droite",
-"cat": "danger",
-"svg": 1
-},
-{
-"id": "intersection-prioritaire",
-"cat": "danger",
-"svg": 1
-},
-{
-"id": "giratoire-danger",
-"cat": "danger",
-"svg": 1
-},
-{
 "id": "travaux",
 "cat": "danger",
 "svg": 1
@@ -728,24 +713,88 @@ window.SCSN_LISTE = [
 "desc": "Ici, tu as le droit de t’arrêter en montant sur le trottoir, en laissant de la place aux piétons."
 },
 {
-"id": "cedez",
+"id": "intersection-droite",
 "cat": "priorite",
-"svg": 1
+"nom": "Intersection avec priorité à droite",
+"desc": "Au prochain croisement, tu dois laisser passer les véhicules qui arrivent de ta droite.",
+"img": 1
 },
 {
-"id": "stop",
+"id": "intersection-prioritaire",
 "cat": "priorite",
-"svg": 1
+"nom": "Intersection où tu es prioritaire",
+"desc": "Au prochain croisement, les véhicules des routes à gauche et à droite doivent te laisser passer.",
+"img": 1
 },
 {
 "id": "route-prioritaire",
 "cat": "priorite",
-"svg": 1
+"nom": "Route prioritaire",
+"desc": "Tu es sur une route prioritaire : aux croisements, les autres doivent te laisser passer.",
+"img": 1
 },
 {
 "id": "fin-route-prioritaire",
 "cat": "priorite",
-"svg": 1
+"nom": "Fin de route prioritaire",
+"desc": "Ta route n’est plus prioritaire. Aux prochains croisements, la priorité à droite revient.",
+"img": 1
+},
+{
+"id": "position-intersection",
+"cat": "priorite",
+"nom": "Panonceau de position de l’intersection",
+"desc": "Placé sous un panneau, il montre la forme du croisement et quelle route est prioritaire (le trait épais).",
+"img": 1
+},
+{
+"id": "cedez",
+"cat": "priorite",
+"nom": "Cédez le passage",
+"desc": "Ralentis et laisse passer les véhicules de la route que tu vas croiser. Arrête-toi seulement si c’est nécessaire.",
+"img": 1
+},
+{
+"id": "cedez-panonceau",
+"cat": "priorite",
+"nom": "Cédez le passage (avec panonceau)",
+"desc": "Le panonceau confirme : tu dois laisser passer les véhicules de la route que tu croises.",
+"img": 1
+},
+{
+"id": "cedez-150",
+"cat": "priorite",
+"nom": "Cédez le passage à 150 m",
+"desc": "Un « cédez le passage » arrive dans 150 mètres. Prépare-toi à ralentir.",
+"img": 1
+},
+{
+"id": "stop",
+"cat": "priorite",
+"nom": "Stop",
+"desc": "Arrêt obligatoire à la ligne blanche, même si personne ne vient. Repars seulement quand la voie est libre.",
+"img": 1
+},
+{
+"id": "giratoire-danger",
+"cat": "priorite",
+"nom": "Carrefour à sens giratoire",
+"desc": "Un rond-point arrive. Ralentis : les véhicules déjà dans le rond-point sont prioritaires.",
+"img": 1
+},
+{
+"id": "cedez-cycliste-droite",
+"cat": "priorite",
+"nom": "Cédez le passage cycliste (tourner à droite)",
+"desc": "Au feu rouge, les cyclistes peuvent tourner à droite en laissant passer les autres.",
+"img": 1
+},
+{
+"id": "cedez-cycliste-tout-droit",
+"cat": "priorite",
+"nom": "Cédez le passage cycliste (tout droit)",
+"desc": "Au feu rouge, les cyclistes peuvent continuer tout droit en laissant passer les autres.",
+"img": 1
 },
 {
 "id": "tourner-droite-avant",
@@ -1192,9 +1241,46 @@ window.SCSN_LISTE = [
 "svg": 1
 },
 {
+"id": "traversee-tram-indication",
+"cat": "indication",
+"nom": "Traversée de tramway",
+"desc": "Le tramway traverse ici. Il est prioritaire : regarde bien avant de passer.",
+"img": 1
+},
+{
+"id": "ralentisseur-indication",
+"cat": "indication",
+"nom": "Ralentisseur",
+"desc": "Une bosse est placée ici pour faire ralentir. Passe dessus doucement.",
+"img": 1
+},
+{
+"id": "priorite-sens-inverse",
+"cat": "indication",
+"nom": "Priorité sur le sens inverse",
+"desc": "Passage étroit : tu es prioritaire. Les véhicules qui arrivent en face doivent te laisser passer.",
+"img": 1
+},
+{
+"id": "impasse-droite",
+"cat": "indication",
+"nom": "Impasse à droite",
+"desc": "La route à droite est sans issue : tu ne pourras pas en sortir de l’autre côté.",
+"img": 1
+},
+{
+"id": "impasse-sauf-cycles-pietons",
+"cat": "indication",
+"nom": "Impasse sauf pour vélos et piétons",
+"desc": "La route est sans issue pour les voitures, mais vélos et piétons peuvent passer.",
+"img": 1
+},
+{
 "id": "passage-pietons-indication",
 "cat": "indication",
-"svg": 1
+"nom": "Passage pour piétons",
+"desc": "Il y a un passage pour piétons ici. Laisse traverser les piétons.",
+"img": 1
 },
 {
 "id": "hopital",
