@@ -113,6 +113,7 @@
     view.innerHTML = '<div class="exam-top"><a class="back" href="#" id="retour" aria-label="Retour au résultat">‹</a><b>Correction</b><span>' + (i + 1) + '/' + n + '</span>' +
       '<span class="test-score ' + (ok ? 'ok' : 'ko') + '">' + (ok ? 'Juste' : 'Faux') + '</span></div>' +
       '<div class="card q-box">' + image(q, i + 1) + blocQuestion(q, i + 1, etat.rep[i], true) + '</div>' +
+      (q.expl ? '<div class="card feedback ' + (ok ? 'good' : 'bad') + '"><b>Explication</b><p>' + esc(q.expl) + '</p></div>' : '') +
       '<div class="pager"><button class="btn btn-2" id="prec"' + (i ? '' : ' disabled') + '>‹ Précédente</button>' +
       '<button class="btn btn-2" id="suiv"' + (i + 1 < n ? '' : ' disabled') + '>Suivante ›</button></div>';
     document.getElementById('retour').onclick = function (e) { e.preventDefault(); resultat(view); };
