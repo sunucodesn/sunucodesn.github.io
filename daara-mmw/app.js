@@ -224,7 +224,7 @@
   function anneau(pc, taille, couleur) {
     var C = 213.63, off = (C * (1 - pc / 100)).toFixed(1);
     return '<svg class="anneau" style="width:' + taille + 'px;height:' + taille + 'px" viewBox="0 0 80 80" aria-label="' + pc + ' %"><circle class="fond" cx="40" cy="40" r="34"/>' +
-      '<circle class="val" cx="40" cy="40" r="34" stroke="' + (couleur || 'var(--vert2)') + '" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + off + ';--plein:' + C + '"/><text x="40" y="41">' + pc + '%</text></svg>';
+      (pc > 0 ? '<circle class="val" cx="40" cy="40" r="34" stroke="' + (couleur || 'var(--vert2)') + '" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + off + ';--plein:' + C + '"/>' : '') + '<text x="40" y="41">' + pc + '%</text></svg>';
   }
   function pcKurel(k) { var p = prog(k), c = compter(p.xasidas); return p.xasidas.length ? Math.round(c.ok * 100 / p.xasidas.length) : 0; }
   function ilYa(t) {
