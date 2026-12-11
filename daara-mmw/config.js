@@ -1,5 +1,5 @@
 // DAARA MMW — configuration (publique : elle identifie le projet Firebase, ce n'est pas un secret).
-window.DMMW_FIREBASE = window.SCSN_FIREBASE || {
+window.DMMW_FIREBASE = {
   apiKey: 'AIzaSyAGLa4-I7RMosTB3QOcD_I0VJH7k1HCSag',
   authDomain: 'sunu-code-sn.firebaseapp.com',
   projectId: 'sunu-code-sn',
