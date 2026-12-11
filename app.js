@@ -9,7 +9,7 @@
   };
   var SECTIONS = [
     { id: 'panneaux', titre: 'Panneaux', sous: (window.SCSN_PANNEAUX || []).length + ' panneaux en images' },
-    { id: 'cours', titre: 'Cours', sous: 'Les règles expliquées' },
+    { id: 'cours', titre: 'Cours', sous: '10 leçons expliquées' },
     { id: 'tests', titre: 'Tests', sous: 'Questions sur les panneaux' },
     { id: 'series', titre: 'Examen blanc', sous: 'Séries B1 à B12' }
   ];
@@ -32,7 +32,26 @@
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '"><i style="width:' + p + '%"></i></div>' +
       '<a class="btn" href="#/' + (p === 0 ? 'panneaux' : 'tests') + '">' + (p === 0 ? 'Commencer' : 'Continuer') + '</a>' +
       '</section><div class="tiles">' + tuiles + '</div>' +
-      '<a class="card permis-banner" href="#/permis"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg></span><span><b>Documents du permis</b><small>Permis A, B, C, D : ce qu’il faut fournir</small></span></a>';
+      '<a class="card permis-banner" href="#/permis"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h6"/></svg></span><span><b>Documents du permis</b><small>Permis A, B, C, D : ce qu’il faut fournir</small></span></a>' +
+      (installee() ? '' : '<a class="card permis-banner" href="#/installer"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/></svg></span><span><b>Installer l’application</b><small>Ajoute SUNU CODE SN sur ton écran d’accueil</small></span></a>');
+  }
+
+  var invite = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); invite = e; });
+  function installee() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function installer() {
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return entete('Installer l’application') +
+      '<p class="intro">Installe SUNU CODE SN sur ton téléphone : une icône apparaît sur ton écran d’accueil, comme une vraie application. C’est gratuit.</p>' +
+      (invite ? '<button class="btn" id="inst">Installer maintenant</button>' : '') +
+      '<h2 class="cat-h">' + (ios ? 'Sur iPhone et iPad (Safari)' : 'Sur Android (Chrome)') + '</h2>' +
+      '<ol class="card docs">' + (ios
+        ? '<li>Ouvre <b>sunucodesn.github.io</b> dans <b>Safari</b>.</li><li>Appuie sur le bouton <b>Partager</b> (carré avec une flèche vers le haut).</li><li>Choisis <b>« Sur l’écran d’accueil »</b>, puis <b>Ajouter</b>.</li>'
+        : '<li>Ouvre <b>sunucodesn.github.io</b> dans <b>Chrome</b>.</li><li>Appuie sur le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</li>') + '</ol>' +
+      '<h2 class="cat-h">' + (ios ? 'Sur Android (Chrome)' : 'Sur iPhone et iPad (Safari)') + '</h2>' +
+      '<ol class="card docs">' + (ios
+        ? '<li>Ouvre le lien dans <b>Chrome</b>.</li><li>Menu <b>⋮</b> → <b>« Installer l’application »</b>.</li>'
+        : '<li>Ouvre le lien dans <b>Safari</b>.</li><li><b>Partager</b> → <b>« Sur l’écran d’accueil »</b>.</li>') + '</ol>';
   }
 
   function page(titre) {
@@ -117,6 +136,12 @@
       window.SCSN_TESTS.liste(view, entete);
     } else if (r === 'series' && parts[1]) {
       window.SCSN_SERIES_UI.lancer(view, entete, decodeURIComponent(parts[1]));
+    } else if (r === 'installer') {
+      view.innerHTML = installer();
+      var bi = document.getElementById('inst');
+      if (bi) bi.addEventListener('click', function () { invite.prompt(); invite = null; });
+    } else if (r === 'cours') {
+      if (parts[1]) window.SCSN_COURS.lecon(view, entete, parts[1]); else window.SCSN_COURS.liste(view, entete);
     } else if (r === 'permis') {
       if (parts[1]) window.SCSN_PERMIS.detail(view, entete, parts[1]); else window.SCSN_PERMIS.liste(view, entete);
     } else if (r === 'series' || r === 'examen') {
