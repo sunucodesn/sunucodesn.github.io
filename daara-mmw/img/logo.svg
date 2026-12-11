@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <!-- Logo provisoire DAARA MMW (à remplacer par le logo officiel du kurel) -->
-  <circle cx="60" cy="60" r="58" fill="#0E3B2E" stroke="#C9A227" stroke-width="4"/>
-  <path d="M68 26a30 30 0 1 0 22 50 26 26 0 1 1-22-50Z" fill="#C9A227"/>
-  <path d="m82 34 2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L82 48.3l-5.9 3.7 1.7-6.7-5.3-4.4 6.9-.5Z" fill="#C9A227"/>
-  <text x="60" y="102" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="17" fill="#F6EFD9" letter-spacing="2">MMW</text>
-</svg>

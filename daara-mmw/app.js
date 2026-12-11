@@ -16,6 +16,9 @@
     livre: '<svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4Z"/><path d="M20 5h-6v15a2 2 0 0 1 2-2h4Z"/></svg>',
     fl: '<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
     retour: '<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+    etoile: '<svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg>',
+    info: '<svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+    image: '<svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="10" cy="8" r="2"/><path d="m20 16-5-5-9 9"/></svg>',
     ouvrir: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>'
   };
 
@@ -32,7 +35,7 @@
   var S = {
     pret: false, user: null, membre: null, membreCharge: false, admin: false, superAdmin: false,
     contenu: {}, paiements: {}, membres: [], admins: {},
-    onglet: localStorage.getItem('dmmw.onglet') || 'k1', groupe: 'k1', annee: new Date().getFullYear(), filtre: 'tout'
+    groupe: 'k1', annee: new Date().getFullYear(), filtre: 'tout'
   };
   var ecoutes = [];
 
@@ -106,7 +109,8 @@
 
   // ---------- rendu ----------
   var view = document.getElementById('view'), nav = document.getElementById('nav'), who = document.getElementById('who');
-  var rendreEnAttente = false;
+  var rendreEnAttente = false, derniereRoute = null, finAnim = null;
+  setInterval(function () { if (route() === '/' && modal.hidden && S.membre) rendreMaintenant(); }, 30000); // compte à rebours
   function rendre() {
     if (rendreEnAttente) return; rendreEnAttente = true;
     requestAnimationFrame(function () { rendreEnAttente = false; rendreMaintenant(); });
@@ -132,12 +136,18 @@
     var r = route(), html;
     var m = r.match(/^\/programme\/(k[123])$/);
     if (m) html = pageProgramme(m[1]);
+    else if (r === '/kurel') html = pageKurels();
+    else if (r === '/mensualite') html = '<h1 class="a">Mensualité</h1>' + panneauMens();
     else if (r === '/kaamil') html = pageKaamil();
     else if (r === '/compte') html = pageCompte();
     else html = pageAccueil();
+    if (r !== derniereRoute) { // animation seulement quand on ouvre une page, pas à chaque mise à jour
+      derniereRoute = r; view.classList.add('anim'); clearTimeout(finAnim);
+      finAnim = setTimeout(function () { view.classList.remove('anim'); }, 1600);
+    }
     view.innerHTML = html;
     Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
-      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/' ? (r === '/' || r.indexOf('/programme') === 0) : r === t);
+      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : r === t);
     });
   }
   window.addEventListener('hashchange', function () { window.scrollTo(0, 0); rendre(); });
@@ -149,7 +159,7 @@
   }
   function pageAuth() {
     var bindu = modeAuth === 'bindu';
-    return '<div class="auth"><img class="logo-grand" src="img/logo.svg" alt="Logo DAARA MMW">' +
+    return '<div class="auth"><img class="logo-grand" src="img/logo.png" alt="Logo DAARA MMW">' +
       '<h1>DAARA MMW</h1><p class="sous">Dalal jàmm ci application kurel bi</p>' +
       '<div class="card"><div class="seg"><button data-mode="dugg" class="' + (bindu ? '' : 'on') + '">Dugg</button><button data-mode="bindu" class="' + (bindu ? 'on' : '') + '">Bindu (créer compte)</button></div>' +
       '<form id="fAuth" autocomplete="on">' +
@@ -202,26 +212,80 @@
   }
 
   // ---------- accueil ----------
+  function rebours(a) {
+    if (!a.date) return '';
+    var p = a.date.split('-'), h = (a.heure || '21:00').split(':');
+    var cible = new Date(+p[0], +p[1] - 1, +p[2], +h[0], +h[1]).getTime(), d = cible - Date.now();
+    if (d < -6 * 3600000) return '<div class="rebours fini">Guddi àjjuma bii weesu na</div>';
+    if (d <= 0) return '<div class="rebours fini">🟢 Mu ngi xew léegi !</div>';
+    var j = Math.floor(d / 86400000), hh = Math.floor(d % 86400000 / 3600000), mm = Math.floor(d % 3600000 / 60000);
+    return '<div class="rebours"><span><b>' + j + '</b><small>fan</small></span><span><b>' + hh + '</b><small>waxtu</small></span><span><b>' + mm + '</b><small>simili</small></span></div>';
+  }
+  function anneau(pc, taille, couleur) {
+    var C = 213.63, off = (C * (1 - pc / 100)).toFixed(1);
+    return '<svg class="anneau" style="width:' + taille + 'px;height:' + taille + 'px" viewBox="0 0 80 80" aria-label="' + pc + ' %"><circle class="fond" cx="40" cy="40" r="34"/>' +
+      '<circle class="val" cx="40" cy="40" r="34" stroke="' + (couleur || 'var(--vert2)') + '" style="stroke-dasharray:' + C + ';stroke-dashoffset:' + off + ';--plein:' + C + '"/><text x="40" y="41">' + pc + '%</text></svg>';
+  }
+  function pcKurel(k) { var p = prog(k), c = compter(p.xasidas); return p.xasidas.length ? Math.round(c.ok * 100 / p.xasidas.length) : 0; }
+  function ilYa(t) {
+    var d = Math.max(0, Date.now() - t), mn = Math.floor(d / 60000);
+    if (mn < 1) return 'léegi'; if (mn < 60) return 'am na ' + mn + ' simili';
+    var h = Math.floor(mn / 60); if (h < 24) return 'am na ' + h + ' waxtu';
+    var j = Math.floor(h / 24); if (j < 7) return 'am na ' + j + ' fan';
+    var x = new Date(t); return x.getDate() + ' ' + MOIS_LONG[x.getMonth()] + ' ' + x.getFullYear();
+  }
   function pageAccueil() {
     var a = C('affiche');
-    var h = '<div class="affiche" id="affiche">' +
+    var h = '<div class="affiche a" id="affiche">' +
       (a.image ? '<img src="' + esc(a.image) + '" alt="Affiche ' + esc(a.titre || 'guddi àjjuma') + '">' :
-        '<div class="vide"><img src="img/logo.svg" alt=""><b>GUDDI ÀJJUMA</b><span>Affiche bu bees dina feeñ fii.</span></div>') +
-      '<span class="badge">GUDDI ÀJJUMA</span></div>';
+        '<div class="vide"><img src="img/logo.png" alt=""><b>GUDDI ÀJJUMA</b><span>Affiche bu bees dina feeñ fii.</span></div>') +
+      '<span class="badge">GUDDI ÀJJUMA</span>' + rebours(a) + '</div>';
     if (a.titre || a.date || a.heure || a.lieu || a.details) {
-      h += '<section class="card infos"><h2>' + esc(a.titre || 'Guddi Àjjuma') + '</h2><dl>' +
+      h += '<section class="card infos a"><h2>' + esc(a.titre || 'Guddi Àjjuma') + '</h2><dl>' +
         (a.date ? '<dt>Bés</dt><dd>' + esc(dateWo(a.date)) + '</dd>' : '') +
         (a.heure ? '<dt>Waxtu</dt><dd>' + esc(a.heure.replace(':', 'h')) + '</dd>' : '') +
         (a.lieu ? '<dt>Fan</dt><dd>' + esc(a.lieu) + '</dd>' : '') + '</dl>' +
         (a.details ? '<p>' + esc(a.details) + '</p>' : '') + '</section>';
     }
     if (S.admin) h += '<div class="row" style="justify-content:center;margin-bottom:10px"><button class="btn or petit" data-act="affiche">Soppi affiche bi</button></div>';
-    h += '<p class="indice">Wàccal ci suuf ngir gis kurel yi ak mensualité ↓</p>';
-    h += '<div class="onglets" role="tablist">' + GROUPES.map(function (g) {
-      var id = g.id === 'soxna' ? 'mens' : g.id, nom = g.id === 'soxna' ? 'Mensualité' : g.nom;
-      return '<button role="tab" data-onglet="' + id + '" class="' + (S.onglet === id ? 'on' : '') + '">' + nom + '</button>';
+    // Kaamil de la semaine
+    var k = kaamil(), nlu = (k.lu.match(/1/g) || []).length, pk = Math.round(nlu * 100 / 114);
+    h += '<a class="card kaamil-une a" href="#/kaamil"><div class="row" style="justify-content:space-between"><b>' + I.livre + ' Kaamilu ayu bés bi</b><b>' + nlu + ' / 114</b></div>' +
+      '<div class="barre"><i style="width:' + pk + '%"></i></div><small>' + (nlu === 114 ? 'Kaamil bi mat na. Alhamdoulillah !' : (114 - nlu) + ' suuraat ñoo des') + ' · Kaamil yi mat : ' + k.yoon + '</small></a>';
+    // Progression des kurel
+    h += '<div class="mini-kurels a">' + KURELS.map(function (x) {
+      var pc = pcKurel(x.id), c = compter(prog(x.id).xasidas);
+      return '<a href="#/kurel">' + anneau(pc, 64, x.id === 'k3' ? 'var(--etoile)' : 'var(--vert2)') + '<b>' + x.nom + '</b><small>' + (c.en ? '🟠 ñu ngi répété' : c.ok + ' / ' + prog(x.id).xasidas.length + ' pare') + '</small></a>';
     }).join('') + '</div>';
-    h += S.onglet === 'mens' ? panneauMens() : panneauKurel(S.onglet);
+    // Xibaar
+    var xs = (C('xibaar').items || []).slice().sort(function (p, q) { return q.t - p.t; });
+    h += '<div class="titre-sec"><h2>Xibaar yi</h2>' + (S.admin ? '<button class="btn petit" data-act="xibadd">+ Yokk xibaar</button>' : '') + '</div>';
+    if (!xs.length) h += '<p class="muted">Amagul xibaar.</p>';
+    var ico = { kaamil: I.etoile, rep: I.cloche, en: I.cloche, affiche: I.image, info: I.info };
+    h += '<div>' + xs.map(function (x) {
+      return '<div class="card xib a"><span class="pastille ' + esc(x.type) + '">' + (ico[x.type] || I.info) + '</span><div class="corps"><b>' + esc(x.titre) + '</b>' +
+        (x.texte ? '<p>' + esc(x.texte) + '</p>' : '') + '<span class="quand">' + ilYa(x.t) + '</span></div>' +
+        (S.admin ? '<button class="suppr" data-act="xibdel" data-id="' + esc(x.id) + '" aria-label="Far xibaar bi">×</button>' : '') + '</div>';
+    }).join('') + '</div>';
+    return h;
+  }
+
+  // ---------- page des kurel ----------
+  function pageKurels() {
+    var h = '<h1 class="a">Kurel yi</h1>';
+    h += KURELS.map(function (x) {
+      var p = prog(x.id), c = compter(p.xasidas), pc = pcKurel(x.id);
+      var nb = S.membres.filter(function (m) { return m.kurel === x.id; }).length;
+      var en = p.xasidas.filter(function (z) { return statut(z) === 'en'; });
+      var finis = p.xasidas.filter(function (z) { return statut(z) === 'ok' && z.fini; }).sort(function (u, w) { return w.fini - u.fini; });
+      var moi = S.membre.kurel === x.id;
+      return '<a class="kurel-carte ' + x.id + ' a" href="#/programme/' + x.id + '"><div class="haut">' + anneau(pc, 84) +
+        '<div><h2>' + x.nom + (moi ? ' <span class="tag" style="vertical-align:middle">Sa kurel</span>' : '') + '</h2><div class="sous">' + esc(p.titre) + '</div><div class="sous">' + nb + ' membre' + (nb > 1 ? 's' : '') + ' · ' + p.xasidas.length + ' xasida</div></div></div>' +
+        '<div class="chiffres"><div><b>' + c.ok + '</b><small><i style="background:#4cd68a"></i>Pare</small></div><div><b>' + c.en + '</b><small><i style="background:#ffb547"></i>Ñu ngi ci</small></div><div><b>' + c.ko + '</b><small><i style="background:#ff7a70"></i>Des na</small></div></div>' +
+        en.map(function (z) { return '<div class="live"><i></i><span><small>Ñu ngi koy répété léegi</small><b>' + esc(z.titre) + '</b>' + (z.zone ? '<small>⏱ ' + esc(z.zone) + '</small>' : '') + '</span></div>'; }).join('') +
+        (finis.length ? '<div class="dernier">✓ Mujj bi ñu pare : <b>' + esc(finis[0].titre) + '</b> (' + ilYa(finis[0].fini) + ')</div>' : '') +
+        '<div class="suite"><span>Xool programme bi</span>' + I.fl + '</div></a>';
+    }).join('');
     return h;
   }
 
@@ -231,29 +295,13 @@
   function legende() {
     return '<div class="legende"><span><i style="background:var(--ok)"></i>Répété nañ ko</span><span><i style="background:var(--encours)"></i>Ñu ngi koy répété</span><span><i style="background:var(--ko)"></i>Répétéwuñu ko</span></div>';
   }
-  function panneauKurel(k) {
-    if (!/^k[123]$/.test(k)) k = 'k1';
-    var p = prog(k), c = compter(p.xasidas), nomK = KURELS[+k[1] - 1].nom;
-    var h = '<a class="card prog-carte" href="#/programme/' + k + '"><span class="ico">' + I.livre + '</span><span><b>' + esc(p.titre) + '</b><small>' + nomK + ' · ' + p.xasidas.length + ' xasida</small></span><span class="fl">' + I.fl + '</span></a>';
-    h += '<section class="card"><h2 style="margin-top:0">Répétition yi</h2>' + legende() +
-      '<div class="compte3"><div class="c-ok"><b>' + c.ok + '</b><small>Répété nañ ko</small></div><div class="c-en"><b>' + c.en + '</b><small>Ñu ngi koy répété</small></div><div class="c-ko"><b>' + c.ko + '</b><small>Répétéwuñu ko</small></div></div>';
-    if (!p.xasidas.length) h += '<p class="muted">Programme bi bindagul.' + (S.admin ? ' Bësal ci programme bi ngir yokk xasida yi.' : '') + '</p>';
-    var grp = [['en', 'Ñu ngi koy répété'], ['ok', 'Répété nañ ko ba pare'], ['ko', 'Répétéwuñu ko']];
-    grp.forEach(function (g) {
-      var l = p.xasidas.filter(function (x) { return statut(x) === g[0]; }); if (!l.length) return;
-      h += '<div class="groupe-rep"><h3><span class="cloche ' + g[0] + '" style="width:26px;height:26px">' + I.cloche + '</span>' + g[1] + '</h3><ul>' +
-        l.map(function (x) { return '<li><b>' + esc(x.titre) + '</b>' + (g[0] === 'en' && x.zone ? ' — <span class="muted">' + esc(x.zone) + '</span>' : '') + '</li>'; }).join('') + '</ul></div>';
-    });
-    return h + '</section>';
-  }
-
   function pageProgramme(k) {
     var p = prog(k), c = compter(p.xasidas), nomK = KURELS[+k[1] - 1].nom;
-    var h = '<a class="retour" href="#/">' + I.retour + ' Accueil</a>' +
+    var h = '<a class="retour" href="#/kurel">' + I.retour + ' Kurel yi</a>' +
       '<h1>' + esc(p.titre) + '</h1><p class="muted" style="margin-top:-8px">' + nomK + ' · ' + p.xasidas.length + ' xasida</p>';
     if (S.admin) h += '<div class="row" style="margin-bottom:12px"><button class="btn petit" data-act="xadd" data-k="' + k + '">+ Yokk xasida</button><button class="btn ligne petit" data-act="ptitre" data-k="' + k + '">Soppi tur programme bi</button></div>';
     h += legende() + '<div class="compte3"><div class="c-ok"><b>' + c.ok + '</b><small>Répété nañ ko</small></div><div class="c-en"><b>' + c.en + '</b><small>Ñu ngi koy répété</small></div><div class="c-ko"><b>' + c.ko + '</b><small>Répétéwuñu ko</small></div></div>';
-    h += '<section class="card">';
+    h += '<section class="card a">';
     if (!p.xasidas.length) h += '<p class="muted">Programme bi bindagul.</p>';
     p.xasidas.forEach(function (x, i) {
       var s = statut(x), lib = { ok: 'Répété nañ ko', en: 'Ñu ngi koy répété', ko: 'Répétéwuñu ko' }[s];
@@ -274,7 +322,7 @@
   function lignes(g, an) { return ((S.paiements[docPaie(g, an)] || {}).lignes || []).slice(); }
   function panneauMens() {
     var g = S.groupe, an = S.annee, l = lignes(g, an), mt = (S.paiements[docPaie(g, an)] || {}).montant || MENS;
-    var h = '<section class="card"><h2 style="margin-top:0">Mensualité · ' + F(mt) + ' ci weer wu nekk</h2>' +
+    var h = '<section class="card a"><h2 style="margin-top:0">Mensualité · ' + F(mt) + ' ci weer wu nekk</h2>' +
       '<div class="groupes">' + GROUPES.map(function (x) { return '<button data-groupe="' + x.id + '" class="' + (g === x.id ? 'on' : '') + '">' + x.nom + '</button>'; }).join('') + '</div>' +
       '<div class="row" style="justify-content:space-between;margin-bottom:8px"><button class="btn ligne petit" data-annee="-1">‹ ' + (an - 1) + '</button><b>' + an + '</b><button class="btn ligne petit" data-annee="1">' + (an + 1) + ' ›</button></div>';
     var total = 0;
@@ -307,7 +355,7 @@
   function lienPdf(k, n) { var p = k.pages[n]; return esc(k.pdf) + (p ? '#page=' + p : ''); }
   function pageKaamil() {
     var k = kaamil(), nlu = (k.lu.match(/1/g) || []).length, pc = Math.round(nlu * 100 / 114);
-    var h = '<h1>Kaamil</h1><section class="card"><div class="row" style="justify-content:space-between"><b>Suuraat yi ñu jàng</b><b>' + nlu + ' / 114</b></div>' +
+    var h = '<h1 class="a">Kaamil</h1><section class="card a"><div class="row" style="justify-content:space-between"><b>Suuraat yi ñu jàng</b><b>' + nlu + ' / 114</b></div>' +
       '<div class="barre"><i style="width:' + pc + '%"></i></div><p class="muted" style="margin:0 0 12px">Kaamil yi ñu jàng ba jeex : <b>' + k.yoon + '</b></p>' +
       '<a class="btn plein" href="' + esc(k.pdf) + '" target="_blank" rel="noopener">' + I.livre + ' Ubbi PDF Kaamil bi</a>' +
       (S.admin ? '<div class="row" style="margin-top:10px"><button class="btn ligne petit" data-act="kpdf">PDF ak pages yi</button><button class="btn ligne petit" data-act="kfin">Kaamil bi jeex na</button></div>' : '') + '</section>';
@@ -401,7 +449,10 @@
         e.preventDefault();
         var d = { titre: v('fTit').trim(), date: v('fDate'), heure: v('fHeure'), lieu: v('fLieu').trim(), details: v('fDet').trim(), maj: FV.serverTimestamp() };
         if (nouvelle) d.image = nouvelle;
-        sauver('affiche', d).then(function () { fermer(); toast('Affiche bi denc nañ ko'); });
+        sauver('affiche', d).then(function () {
+          fermer(); toast('Affiche bi denc nañ ko');
+          if (nouvelle) xibaar('affiche', 'Affiche ' + (d.titre || 'guddi àjjuma') + ' bu bees génn na', [d.date ? dateWo(d.date) : '', d.heure ? d.heure.replace(':', 'h') : '', d.lieu].filter(Boolean).join(' · '));
+        });
       };
     });
   }
@@ -417,13 +468,32 @@
       document.getElementById('fX').onsubmit = function (e) {
         e.preventDefault();
         var t = v('xT').trim(); if (!t) return;
-        var st = v('xSt'), n = { id: x.id || uid(), titre: t, source: v('xS').trim(), statut: st, zone: v('xZ').trim(), depuis: st === 'en' ? (x.statut === 'en' && x.depuis ? x.depuis : Date.now()) : null };
+        var st = v('xSt'), n = { id: x.id || uid(), titre: t, source: v('xS').trim(), statut: st, zone: v('xZ').trim(), depuis: st === 'en' ? (x.statut === 'en' && x.depuis ? x.depuis : Date.now()) : null, fini: st === 'ok' ? (x.statut === 'ok' && x.fini ? x.fini : Date.now()) : null };
         var l = p.xasidas.slice(); if (i == null) l.push(n); else l[i] = n;
-        sauver(k, { titre: p.titre, xasidas: l }).then(fermer);
+        var change = statut(x) !== st && i != null || (i == null && st !== 'ko');
+        sauver(k, { titre: p.titre, xasidas: l }).then(function () { fermer(); if (change) xibaarStatut(k, n); });
       };
     });
   }
   function majXasidas(k, f) { var p = prog(k), l = p.xasidas.slice(); f(l); return sauver(k, { titre: p.titre, xasidas: l }); }
+  function nomK(k) { return KURELS[+k[1] - 1].nom; }
+  // Xibaar : nouvelles (automatiques ou écrites par un responsable), 40 au plus.
+  function xibaar(type, titre, texte) {
+    var l = (C('xibaar').items || []).slice();
+    l.push({ id: uid(), type: type, titre: String(titre).slice(0, 160), texte: String(texte || '').slice(0, 1500), t: Date.now() });
+    l.sort(function (p, q) { return q.t - p.t; });
+    return sauver('xibaar', { items: l.slice(0, 40) });
+  }
+  function xibaarStatut(k, x) {
+    if (x.statut === 'ok') return xibaar('rep', nomK(k) + ' : « ' + x.titre + ' » répété nañ ko ba pare', x.source ? 'Jàng : ' + x.source : '');
+    if (x.statut === 'en') return xibaar('en', nomK(k) + ' tambali na répété « ' + x.titre + ' »', x.zone || '');
+  }
+  function editerXibaar() {
+    ouvrir('<h2>Xibaar bu bees</h2><form id="fXb"><label for="xbT">Tur</label><input id="xbT" required maxlength="160" placeholder="Ex : Ndaje kurel bi ci gaawu">' +
+      '<label for="xbX">Leeral</label><textarea id="xbX" maxlength="1500"></textarea>' + boutons('Yónne') + '</form>', function () {
+      document.getElementById('fXb').onsubmit = function (e) { e.preventDefault(); var t = v('xbT').trim(); if (t) xibaar('info', t, v('xbX').trim()).then(fermer); };
+    });
+  }
 
   function editerTitre(k) {
     var p = prog(k);
@@ -497,8 +567,7 @@
 
   // ---------- actions ----------
   view.addEventListener('click', function (e) {
-    var b = e.target.closest('[data-onglet],[data-groupe],[data-annee],[data-filtre],[data-act]'); if (!b) return;
-    if (b.hasAttribute('data-onglet')) { S.onglet = b.getAttribute('data-onglet'); localStorage.setItem('dmmw.onglet', S.onglet); rendreMaintenant(); return; }
+    var b = e.target.closest('[data-groupe],[data-annee],[data-filtre],[data-act]'); if (!b) return;
     if (b.hasAttribute('data-groupe')) { S.groupe = b.getAttribute('data-groupe'); rendreMaintenant(); return; }
     if (b.hasAttribute('data-annee')) { S.annee += +b.getAttribute('data-annee'); rendreMaintenant(); return; }
     if (b.hasAttribute('data-filtre')) { S.filtre = b.getAttribute('data-filtre'); rendreMaintenant(); return; }
@@ -514,10 +583,12 @@
       case 'xup': if (i > 0) majXasidas(k, function (l) { var t = l[i - 1]; l[i - 1] = l[i]; l[i] = t; }); return;
       case 'xdown': majXasidas(k, function (l) { if (i < l.length - 1) { var t = l[i + 1]; l[i + 1] = l[i]; l[i] = t; } }); return;
       case 'xdel': if (confirm('Far xasida « ' + prog(k).xasidas[i].titre + ' » ?')) majXasidas(k, function (l) { l.splice(i, 1); }); return;
-      case 'xcycle': majXasidas(k, function (l) {
+      case 'xcycle': var nx; majXasidas(k, function (l) {
         var x = Object.assign({}, l[i]), s = statut(x); x.statut = s === 'ko' ? 'en' : s === 'en' ? 'ok' : 'ko';
-        x.depuis = x.statut === 'en' ? Date.now() : null; l[i] = x;
-      }); return;
+        x.depuis = x.statut === 'en' ? Date.now() : null; x.fini = x.statut === 'ok' ? Date.now() : null; l[i] = nx = x;
+      }).then(function () { xibaarStatut(k, nx); }); return;
+      case 'xibadd': return editerXibaar();
+      case 'xibdel': var id = b.getAttribute('data-id'); if (confirm('Far xibaar bii ?')) sauver('xibaar', { items: (C('xibaar').items || []).filter(function (x) { return x.id !== id; }) }); return;
       case 'madd': return editerNomMens(null);
       case 'mnom': return editerNomMens(i);
       case 'mimport': return importerMembres();
@@ -527,7 +598,8 @@
       case 'jukki': return editerJukki(i);
       case 'kpdf': return editerPdf();
       case 'slu': majKaamil(function (k2) { var t = k2.lu.split(''); t[i] = t[i] === '1' ? '0' : '1'; k2.lu = t.join(''); }); return;
-      case 'kfin': if (confirm('Kaamil bi jeex na ? Dinañu yokk benn ci limu Kaamil yi te tambali bu bees (suuraat yi ak jukki yi dinañu dellu ci tambali).')) majKaamil(function (k2) { k2.yoon++; k2.lu = ''.padEnd(114, '0'); k2.jukki = []; }); return;
+      case 'kfin': var nk = kaamil().yoon + 1; if (confirm('Kaamil bi jeex na ? Dinañu yokk benn ci limu Kaamil yi te tambali bu bees (suuraat yi ak jukki yi dinañu dellu ci tambali).')) majKaamil(function (k2) { k2.yoon++; k2.lu = ''.padEnd(114, '0'); k2.jukki = []; })
+        .then(function () { xibaar('kaamil', 'Kaamilu ayu bés bi mat na. Alhamdoulillah !', 'Kaamil n° ' + nk + ' jeex na. Jërëjëf ñi ci jàng.'); }); return;
       case 'resp': if (!S.superAdmin) return; var u = b.getAttribute('data-uid'), ref = db.collection('daara_admins').doc(u);
         (S.admins[u] ? ref.delete() : ref.set({ par: S.user.uid, le: FV.serverTimestamp() })).catch(function (e2) { toast(erreur(e2)); }); return;
     }
