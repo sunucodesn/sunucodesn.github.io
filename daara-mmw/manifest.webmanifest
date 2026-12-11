@@ -1,0 +1,14 @@
+{
+  "name": "DAARA MMW",
+  "short_name": "DAARA MMW",
+  "description": "Guddi àjjuma, programme xasida, mensualité ak Kaamil.",
+  "lang": "wo",
+  "start_url": "/daara-mmw/",
+  "scope": "/daara-mmw/",
+  "display": "standalone",
+  "background_color": "#0E3B2E",
+  "theme_color": "#0E3B2E",
+  "icons": [
+    { "src": "/daara-mmw/img/logo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
