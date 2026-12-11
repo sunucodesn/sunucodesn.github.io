@@ -48,7 +48,7 @@
   }); else E.pret = true;
   function majBonjour() {
     var h = document.getElementById('hello'); if (!h) return;
-    h.textContent = E.profil ? 'Bonjour ' + E.profil.nom.split(' ')[0] + ' ! Prêt pour l’examen ?' : 'Bonjour ! Prêt pour l’examen ?';
+    h.textContent = E.profil ? 'Nanga def ' + E.profil.nom.split(' ')[0] + ' ! Prêt pour l’examen ?' : 'Nanga def ! Prêt pour l’examen ?';
   }
 
   // ---------- progrès (synchronisé) ----------

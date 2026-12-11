@@ -149,6 +149,17 @@
     } else {
       view.innerHTML = r && TITRES[r] ? page(TITRES[r]) : accueil();
     }
+    var TXT = { panneaux: 'Les panneaux de nos routes, de Dakar à Ziguinchor', cours: 'Comprendre les règles, pas à pas',
+      tests: 'Teste-toi sur les panneaux', series: 'Comme le jour de l’examen', examen: 'Comme le jour de l’examen',
+      progres: 'Ton chemin vers le permis', permis: 'Prépare ton dossier', reglages: 'Ton compte SUNU CODE SN' };
+    if (window.SCSN_ART && !parts[1]) {
+      var cle = r === 'examen' ? 'series' : (r || 'accueil');
+      var html = window.SCSN_ART.banniere(cle, r ? TXT[r] : 'Nanga def ? Ton permis commence ici.');
+      if (html) {
+        var h = view.querySelector('.page-h');
+        if (h) h.insertAdjacentHTML('afterend', html); else if (!r) view.insertAdjacentHTML('afterbegin', html);
+      }
+    }
     var tab = '/' + (r || '');
     document.querySelectorAll('.nav a').forEach(function (a) {
       var on = a.getAttribute('data-tab') === tab || (tab === '/' && a.getAttribute('data-tab') === '/');
