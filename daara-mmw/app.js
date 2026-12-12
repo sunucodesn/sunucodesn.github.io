@@ -380,7 +380,7 @@
   function pageCompte() {
     var m = S.membre;
     var h = '<h1>Sama compte</h1><section class="card"><b style="font-size:18px">' + esc(m.nom) + '</b><p class="muted" style="margin:4px 0 12px">' + esc(nomGroupe(m.kurel)) + ' · ' + esc(m.contact || S.user.email) + (S.admin ? ' · <span class="tag or">Responsable</span>' : '') + '</p>' +
-      '<div class="row"><button class="btn ligne petit" data-act="profil">Soppi sama tur / kurel</button><button class="btn rouge petit" data-act="sortir">Génn</button></div></section>';
+      '<p class="muted" style="margin:0 0 12px;word-break:break-all">UID : <b style="user-select:all">' + esc(S.user.uid) + '</b> <button class="lien" data-act="copieruid">Copier</button></p>' + '<div class="row"><button class="btn ligne petit" data-act="profil">Soppi sama tur / kurel</button><button class="btn rouge petit" data-act="sortir">Génn</button></div></section>';
     h += '<section class="card"><b>Def application bi ci sa écran</b><p class="muted" style="margin:6px 0 0">Android (Chrome) : menu ⋮ → « Ajouter à l’écran d’accueil ». iPhone (Safari) : bouton partage → « Sur l’écran d’accueil ».</p></section>';
     if (S.admin) {
       h += '<h2>Membres yi (' + S.membres.length + ')</h2><section class="card">';
@@ -574,6 +574,7 @@
     var a = b.getAttribute('data-act'), k = b.getAttribute('data-k'), i = b.hasAttribute('data-i') ? +b.getAttribute('data-i') : null;
     if (a === 'sortir') { auth.signOut(); location.hash = '#/'; return; }
     if (a === 'profil') return editerProfil();
+    if (a === 'copieruid') { (navigator.clipboard ? navigator.clipboard.writeText(S.user.uid) : Promise.reject()).then(function () { toast('UID bi copié na'); }, function () { toast('Tëj sa baram ci UID bi ngir copier ko'); }); return; }
     if (!S.admin) return;
     switch (a) {
       case 'affiche': return editerAffiche();
