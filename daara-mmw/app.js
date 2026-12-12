@@ -9,7 +9,6 @@
   var MOIS_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   var JOURS = ['Dibéer', 'Altine', 'Talaata', 'Àllarba', 'Alxames', 'Àjjuma', 'Gaawu'];
   var SOUR = window.DMMW_SOURATES || [], JUK = window.DMMW_JUKKI || [];
-  var PDF_DEFAUT = 'kaamil/kaamil.pdf';
 
   var I = {
     cloche: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
@@ -139,6 +138,7 @@
     else if (r === '/kurel') html = pageKurels();
     else if (r === '/mensualite') html = '<h1 class="a">Mensualité</h1>' + panneauMens();
     else if (r === '/kaamil') html = pageKaamil();
+    else if (/^\/jang\/\d+$/.test(r) && +r.slice(6) >= 1 && +r.slice(6) <= 60) html = pageJang(+r.slice(6));
     else if (r === '/compte') html = pageCompte();
     else html = pageAccueil();
     if (r !== derniereRoute) { // animation seulement quand on ouvre une page, pas à chaque mise à jour
@@ -146,11 +146,13 @@
       finAnim = setTimeout(function () { view.classList.remove('anim'); }, 1600);
     }
     view.innerHTML = html;
+    var q = (location.hash.split('?')[1] || '').match(/s=(\d+)/);
+    if (q && aDefiler !== location.hash) { var el = document.getElementById('s-' + q[1]); if (el) { aDefiler = location.hash; el.scrollIntoView(); window.scrollBy(0, -120); } }
     Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
-      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : r === t);
+      var t = a.getAttribute('data-tab'); a.classList.toggle('on', t === '/kurel' ? (r === t || r.indexOf('/programme') === 0) : t === '/kaamil' ? (r === t || r.indexOf('/jang') === 0) : r === t);
     });
   }
-  window.addEventListener('hashchange', function () { window.scrollTo(0, 0); rendre(); });
+  window.addEventListener('hashchange', function () { aDefiler = null; window.scrollTo(0, 0); rendre(); });
 
   // ---------- connexion / inscription ----------
   var modeAuth = 'dugg';
@@ -249,9 +251,9 @@
     }
     if (S.admin) h += '<div class="row" style="justify-content:center;margin-bottom:10px"><button class="btn or petit" data-act="affiche">Soppi affiche bi</button></div>';
     // Kaamil de la semaine
-    var k = kaamil(), nlu = (k.lu.match(/1/g) || []).length, pk = Math.round(nlu * 100 / 114);
-    h += '<a class="card kaamil-une a" href="#/kaamil"><div class="row" style="justify-content:space-between"><b>' + I.livre + ' Kaamilu ayu bés bi</b><b>' + nlu + ' / 114</b></div>' +
-      '<div class="barre"><i style="width:' + pk + '%"></i></div><small>' + (nlu === 114 ? 'Kaamil bi mat na. Alhamdoulillah !' : (114 - nlu) + ' suuraat ñoo des') + ' · Kaamil yi mat : ' + k.yoon + '</small></a>';
+    var k = kaamil(), nlu = nbLus(k), pk = Math.round(nlu * 100 / 60);
+    h += '<a class="card kaamil-une a" href="#/kaamil"><div class="row" style="justify-content:space-between"><b>' + I.livre + ' Kaamilu ayu bés bi</b><b>' + nlu + ' / 60 hizb</b></div>' +
+      '<div class="barre"><i style="width:' + pk + '%"></i></div><small>' + (nlu === 60 ? 'Kaamil bi mat na. Alhamdoulillah !' : (60 - nlu) + ' hizb ñoo des') + ' · Kaamil yi mat : ' + k.yoon + '</small></a>';
     // Progression des kurel
     h += '<div class="mini-kurels a">' + KURELS.map(function (x) {
       var pc = pcKurel(x.id), c = compter(prog(x.id).xasidas);
@@ -347,32 +349,70 @@
     return h + '</section>';
   }
 
-  // ---------- Kaamil ----------
+  // ---------- Kaamil (riwaya Warsh, 60 hizb) ----------
+  var HZ = window.DMMW_HIZB || [], SAR = window.DMMW_SOURATES_AR || [], NAYA = window.DMMW_AYAS || [], SHZ = window.DMMW_SOURATE_HIZB || [];
+  var BISMI = 'بِسْمِ اِ۬للَّهِ اِ۬لرَّحْمَٰنِ اِ۬لرَّحِيمِ';
+  var TEXTE = {}, aDefiler = null;
   function kaamil() {
     var k = C('kaamil');
-    return { pdf: k.pdf || PDF_DEFAUT, lu: String(k.lu || '').padEnd(114, '0'), pages: k.pages || {}, jukki: k.jukki || [], yoon: k.yoon || 0 };
+    return { hizb: String(k.hizb || '').padEnd(60, '0').slice(0, 60), jukki: k.jukki || [], yoon: k.yoon || 0 };
   }
-  function lienPdf(k, n) { var p = k.pages[n]; return esc(k.pdf) + (p ? '#page=' + p : ''); }
+  function nbLus(k) { return (k.hizb.match(/1/g) || []).length; }
+  function dernier() { var n = parseInt(localStorage.getItem('dmmw.hizb') || '1', 10); return n >= 1 && n <= 60 ? n : 1; }
+  function chargerHizb(n) {
+    if (n < 1 || n > 60 || TEXTE[n] || TEXTE['c' + n]) return;
+    TEXTE['c' + n] = 1;
+    fetch('kaamil/hizb/' + ('0' + n).slice(-2) + '.json').then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (d) { TEXTE[n] = d; rendre(); })
+      .catch(function () { delete TEXTE['c' + n]; TEXTE['e' + n] = 1; rendre(); });
+  }
+  function debutHizb(n) { var x = HZ[n - 1]; return x ? SOUR[x[0] - 1][0] + ' ' + x[1] : ''; }
   function pageKaamil() {
-    var k = kaamil(), nlu = (k.lu.match(/1/g) || []).length, pc = Math.round(nlu * 100 / 114);
-    var h = '<h1 class="a">Kaamil</h1><section class="card a"><div class="row" style="justify-content:space-between"><b>Suuraat yi ñu jàng</b><b>' + nlu + ' / 114</b></div>' +
-      '<div class="barre"><i style="width:' + pc + '%"></i></div><p class="muted" style="margin:0 0 12px">Kaamil yi ñu jàng ba jeex : <b>' + k.yoon + '</b></p>' +
-      '<a class="btn plein" href="' + esc(k.pdf) + '" target="_blank" rel="noopener">' + I.livre + ' Ubbi PDF Kaamil bi</a>' +
-      (S.admin ? '<div class="row" style="margin-top:10px"><button class="btn ligne petit" data-act="kpdf">PDF ak pages yi</button><button class="btn ligne petit" data-act="kfin">Kaamil bi jeex na</button></div>' : '') + '</section>';
-    h += '<h2>Jukki yi (30)</h2><div class="grille-j">' + JUK.map(function (j, i) {
-      var x = k.jukki[i] || {}, cls = x.fini ? 'fini' : (x.nom ? 'pris' : ''), tag = S.admin ? 'button' : 'div';
-      return '<' + tag + ' class="jukki ' + cls + '"' + (S.admin ? ' data-act="jukki" data-i="' + i + '"' : '') + '><b>Jukki ' + (i + 1) + (x.fini ? ' ✓' : '') + '</b><small>' + esc(SOUR[j[0] - 1][0]) + ' ' + j[1] + '</small>' +
-        '<span class="nom">' + (x.nom ? esc(x.nom) : '<span class="muted">Kenn jëlagu ko</span>') + '</span></' + tag + '>';
-    }).join('') + '</div>';
-    var f = S.filtre;
-    h += '<h2>Suuraat yi (114)</h2><div class="filtres"><button data-filtre="tout" class="' + (f === 'tout' ? 'on' : '') + '">Yépp</button><button data-filtre="lu" class="' + (f === 'lu' ? 'on' : '') + '">Jàng nañ ko</button><button data-filtre="non" class="' + (f === 'non' ? 'on' : '') + '">Jàngagul</button></div><section class="card">';
-    SOUR.forEach(function (s, i) {
-      var lu = k.lu[i] === '1'; if ((f === 'lu' && !lu) || (f === 'non' && lu)) return;
-      var badge = S.admin ? '<button class="lu ' + (lu ? 'oui' : 'non') + '" data-act="slu" data-i="' + i + '">' + (lu ? '✓ Jàng nañ ko' : 'Jàngagul') + '</button>' : '<span class="lu ' + (lu ? 'oui' : 'non') + '">' + (lu ? '✓ Jàng nañ ko' : 'Jàngagul') + '</span>';
-      h += '<div class="sour"><span class="n">' + (i + 1) + '</span><span class="nm"><b>' + esc(s[0]) + '</b><span class="ar">' + s[1] + '</span></span>' + badge +
-        '<a class="ouvrir" href="' + lienPdf(k, i + 1) + '" target="_blank" rel="noopener" aria-label="Ubbi ' + esc(s[0]) + '">' + I.ouvrir + '</a></div>';
+    var k = kaamil(), nlu = nbLus(k), pc = Math.round(nlu * 100 / 60), der = dernier();
+    var h = '<h1 class="a">Kaamil</h1><section class="card a"><div class="row" style="justify-content:space-between"><b>Hizb yi ñu jàng</b><b>' + nlu + ' / 60</b></div>' +
+      '<div class="barre"><i style="width:' + pc + '%"></i></div><p class="muted" style="margin:0 0 12px">Kaamil yi ñu jàng ba mat : <b>' + k.yoon + '</b></p>' +
+      '<a class="btn plein" href="#/jang/' + der + '">' + I.livre + (der > 1 ? ' Kontinye : Hizb ' + der : ' Jàng Kaamil bi') + '</a>' +
+      (S.admin ? '<div class="row" style="margin-top:10px"><button class="btn ligne petit" data-act="kfin">Kaamil bi mat na</button></div>' : '') + '</section>';
+    h += '<h2>Jukki yi (30) · Hizb yi (60)</h2><div class="grille-j">';
+    for (var i = 0; i < 30; i++) {
+      var x = k.jukki[i] || {}, h1 = 2 * i + 1, h2 = h1 + 1, fini = k.hizb[h1 - 1] === '1' && k.hizb[h2 - 1] === '1';
+      h += '<div class="jukki ' + (fini ? 'fini' : (x.nom ? 'pris' : '')) + '"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>Jukki ' + (i + 1) + (fini ? ' ✓' : '') + '</b>' +
+        (S.admin ? '<button class="lien" data-act="jukki" data-i="' + i + '" aria-label="Jox jukki ' + (i + 1) + '">✎</button>' : '') + '</div>' +
+        '<small>' + esc(debutHizb(h1)) + '</small><span class="nom">' + (x.nom ? esc(x.nom) : '<span class="muted">Kenn jëlagu ko</span>') + '</span>' +
+        '<div class="hizbs">' + [h1, h2].map(function (n) { return '<a href="#/jang/' + n + '" class="' + (k.hizb[n - 1] === '1' ? 'lu' : '') + '">' + (k.hizb[n - 1] === '1' ? '✓ ' : '') + 'Hizb ' + n + '</a>'; }).join('') + '</div></div>';
+    }
+    h += '</div><h2>Suuraat yi (114)</h2><section class="card">';
+    SOUR.forEach(function (x, j) {
+      h += '<a class="sour" href="#/jang/' + SHZ[j] + '?s=' + (j + 1) + '"><span class="n">' + (j + 1) + '</span><span class="nm"><b>' + esc(x[0]) + '</b><small class="muted">' + (NAYA[j] || '') + ' aaya · Hizb ' + SHZ[j] + '</small></span><span class="ar">' + esc(SAR[j] || x[1]) + '</span></a>';
     });
-    return h + '</section>';
+    return h + '</section><p class="muted" style="text-align:center">Kaamil bi : riwaayu Warsh, mbindum Mujamma‘ Malik Fahd (Madiina).</p>';
+  }
+  function taille() { var t = parseInt(localStorage.getItem('dmmw.taille') || '27', 10); return t >= 18 && t <= 44 ? t : 27; }
+  function pageJang(n) {
+    localStorage.setItem('dmmw.hizb', String(n));
+    chargerHizb(n); chargerHizb(n + 1);
+    var k = kaamil(), lu = k.hizb[n - 1] === '1', jk = Math.ceil(n / 2);
+    var barre = '<div class="jang-barre"><a class="btn ligne petit" href="#/jang/' + Math.max(1, n - 1) + '"' + (n === 1 ? ' style="visibility:hidden"' : '') + '>‹</a>' +
+      '<div class="jang-titre"><b>Hizb ' + n + '</b><small>Jukki ' + jk + (k.jukki[jk - 1] && k.jukki[jk - 1].nom ? ' · ' + esc(k.jukki[jk - 1].nom) : '') + '</small></div>' +
+      '<button class="btn ligne petit" data-act="taille" data-d="-2" aria-label="Bind bu ndaw">A−</button><button class="btn ligne petit" data-act="taille" data-d="2" aria-label="Bind bu mag">A+</button>' +
+      '<a class="btn ligne petit" href="#/jang/' + Math.min(60, n + 1) + '"' + (n === 60 ? ' style="visibility:hidden"' : '') + '>›</a></div>';
+    var h = '<a class="retour" href="#/kaamil">' + I.retour + ' Kaamil</a>' + barre;
+    var d = TEXTE[n];
+    if (!d) return h + '<div class="mushaf"><p class="load">' + (TEXTE['e' + n] ? 'Mënuma yeb hizb bi. Seetal sa connexion te yeesal page bi.' : 'Mu ngi yeb…') + '</p></div>';
+    h += '<div class="mushaf" style="font-size:' + taille() + 'px"><div class="mushaf-in">';
+    var ouvert = false;
+    d.forEach(function (a, i) {
+      if (a[1] === 1) {
+        if (ouvert) h += '</p>';
+        h += '<div class="sourate" id="s-' + a[0] + '"><span>سُورَةُ ' + esc(SAR[a[0] - 1]) + '</span></div>' + (a[0] !== 9 ? '<div class="bismi">' + BISMI + '</div>' : '') + '<p class="ayat">';
+        ouvert = true;
+      } else if (!ouvert) { h += '<p class="ayat">'; ouvert = true; }
+      h += '<span class="aya">' + esc(a[2]) + '</span> ';
+    });
+    h += '</p></div></div>';
+    h += '<div class="jang-fin">' + (S.admin ? '<button class="btn ' + (lu ? '' : 'or') + '" data-act="hlu" data-i="' + (n - 1) + '">' + (lu ? '✓ Jàng nañ hizb bii' : 'Wone ne jàng nañ hizb bii') + '</button>' : (lu ? '<span class="tag">✓ Jàng nañ hizb bii</span>' : '')) +
+      '<div class="row" style="justify-content:space-between;width:100%">' + (n > 1 ? '<a class="btn ligne" href="#/jang/' + (n - 1) + '">‹ Hizb ' + (n - 1) + '</a>' : '<span></span>') + (n < 60 ? '<a class="btn" href="#/jang/' + (n + 1) + '">Hizb ' + (n + 1) + ' ›</a>' : '') + '</div></div>';
+    return h;
   }
 
   // ---------- compte ----------
@@ -527,7 +567,7 @@
     majLignes(function (l2) { nv.forEach(function (m) { l2.push({ id: uid(), uid: m.uid, nom: m.nom, mois: '000000000000' }); }); }).then(function () { toast(nv.length + ' tur yokk nañ leen'); });
   }
 
-  function majKaamil(f) { var k = kaamil(); f(k); return sauver('kaamil', { pdf: k.pdf, lu: k.lu, pages: k.pages, jukki: k.jukki, yoon: k.yoon }); }
+  function majKaamil(f) { var k = kaamil(); f(k); return sauver('kaamil', { hizb: k.hizb, jukki: k.jukki, yoon: k.yoon }); }
   function editerJukki(i) {
     var k = kaamil(), x = k.jukki[i] || {};
     var opts = S.membres.map(function (m) { return '<option value="' + esc(m.nom) + '">'; }).join('');
@@ -539,21 +579,6 @@
       };
     });
   }
-  function editerPdf() {
-    var k = kaamil(), pg = [];
-    for (var n = 1; n <= 114; n++) pg.push(k.pages[n] || '');
-    ouvrir('<h2>PDF Kaamil bi</h2><form id="fP"><label for="pU">Lien PDF bi</label><input id="pU" maxlength="500" value="' + esc(k.pdf) + '">' +
-      '<p class="muted">Bu PDF bi nekkee ci application bi : <code>' + PDF_DEFAUT + '</code>.</p>' +
-      '<label for="pP">Page bu suuraat yu nekk di tambalee (114 nimero, ñu xàjjale leen ak virgule)</label><textarea id="pP" placeholder="2, 3, 50, …">' + esc(pg.join(', ').replace(/(, )+$/, '')) + '</textarea>' + boutons() + '</form>', function () {
-      document.getElementById('fP').onsubmit = function (e) {
-        e.preventDefault();
-        var nums = v('pP').split(/[^0-9]+/).filter(function (s) { return s !== ''; }), pages = {};
-        nums.slice(0, 114).forEach(function (s, j) { var x = parseInt(s, 10); if (x > 0) pages[j + 1] = x; });
-        majKaamil(function (k2) { k2.pdf = v('pU').trim() || PDF_DEFAUT; k2.pages = pages; }).then(fermer);
-      };
-    });
-  }
-
   function editerProfil() {
     var m = S.membre;
     ouvrir('<h2>Sama compte</h2><form id="fPr"><label for="prN">Tur ak sant</label><input id="prN" required maxlength="60" value="' + esc(m.nom) + '">' +
@@ -574,6 +599,7 @@
     var a = b.getAttribute('data-act'), k = b.getAttribute('data-k'), i = b.hasAttribute('data-i') ? +b.getAttribute('data-i') : null;
     if (a === 'sortir') { auth.signOut(); location.hash = '#/'; return; }
     if (a === 'profil') return editerProfil();
+    if (a === 'taille') { localStorage.setItem('dmmw.taille', String(Math.max(18, Math.min(44, taille() + +b.getAttribute('data-d'))))); rendreMaintenant(); return; }
     if (a === 'copieruid') { (navigator.clipboard ? navigator.clipboard.writeText(S.user.uid) : Promise.reject()).then(function () { toast('UID bi copié na'); }, function () { toast('Tëj sa baram ci UID bi ngir copier ko'); }); return; }
     if (!S.admin) return;
     switch (a) {
@@ -597,9 +623,8 @@
         var r = Object.assign({}, l[i]), mo = String(r.mois || '').padEnd(12, '0').split(''); mo[j] = mo[j] === '1' ? '0' : '1'; r.mois = mo.join(''); l[i] = r;
       }); return;
       case 'jukki': return editerJukki(i);
-      case 'kpdf': return editerPdf();
-      case 'slu': majKaamil(function (k2) { var t = k2.lu.split(''); t[i] = t[i] === '1' ? '0' : '1'; k2.lu = t.join(''); }); return;
-      case 'kfin': var nk = kaamil().yoon + 1; if (confirm('Kaamil bi jeex na ? Dinañu yokk benn ci limu Kaamil yi te tambali bu bees (suuraat yi ak jukki yi dinañu dellu ci tambali).')) majKaamil(function (k2) { k2.yoon++; k2.lu = ''.padEnd(114, '0'); k2.jukki = []; })
+      case 'hlu': majKaamil(function (k2) { var t = k2.hizb.split(''); t[i] = t[i] === '1' ? '0' : '1'; k2.hizb = t.join(''); }); return;
+      case 'kfin': var nk = kaamil().yoon + 1; if (confirm('Kaamil bi jeex na ? Dinañu yokk benn ci limu Kaamil yi te tambali bu bees (hizb yi ak jukki yi dinañu dellu ci tambali).')) majKaamil(function (k2) { k2.yoon++; k2.hizb = ''.padEnd(60, '0'); k2.jukki = []; })
         .then(function () { xibaar('kaamil', 'Kaamilu ayu bés bi mat na. Alhamdoulillah !', 'Kaamil n° ' + nk + ' jeex na. Jërëjëf ñi ci jàng.'); }); return;
       case 'resp': if (!S.superAdmin) return; var u = b.getAttribute('data-uid'), ref = db.collection('daara_admins').doc(u);
         (S.admins[u] ? ref.delete() : ref.set({ par: S.user.uid, le: FV.serverTimestamp() })).catch(function (e2) { toast(erreur(e2)); }); return;
