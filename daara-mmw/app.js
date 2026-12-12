@@ -102,7 +102,7 @@
   }
   if (auth) auth.onAuthStateChanged(function (u) {
     S.user = u; S.membre = null; S.membreCharge = false; S.contenu = {}; S.paiements = {};
-    S.superAdmin = !!(u && u.email === tel(window.DMMW_ADMIN_TEL) + DOM); S.admin = S.superAdmin;
+    S.superAdmin = !!(u && (u.email === tel(window.DMMW_ADMIN_TEL) + DOM || (window.DMMW_ADMIN_UIDS || []).indexOf(u.uid) >= 0)); S.admin = S.superAdmin;
     if (u) ecouter(); else { arreter(); modeAuth = 'dugg'; }
     S.pret = true; rendre();
   }); else { S.pret = true; }
