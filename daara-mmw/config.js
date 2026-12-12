@@ -10,6 +10,6 @@ window.DMMW_FIREBASE = {
 // Numéro du responsable principal : il gère l'application et nomme les autres responsables.
 window.DMMW_ADMIN_TEL = '776068552';
 // Comptes responsables principaux (UID Firebase, visible dans Authentication → Utilisateurs).
-window.DMMW_ADMIN_UIDS = [];
+window.DMMW_ADMIN_UIDS = ['d9ZFKWIieZgRMDGOpatmLhl0Fee2'];
 // Montant de la mensualité (francs CFA).
 window.DMMW_MENSUALITE = 2000;
