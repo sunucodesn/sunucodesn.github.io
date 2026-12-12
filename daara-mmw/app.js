@@ -136,7 +136,7 @@
     var m = r.match(/^\/programme\/(k[123])$/);
     if (m) html = pageProgramme(m[1]);
     else if (r === '/kurel') html = pageKurels();
-    else if (r === '/mensualite') html = '<h1 class="a">Mensualité</h1>' + panneauMens();
+    else if (r === '/mensualite') html = pageMens();
     else if (r === '/kaamil') html = pageKaamil();
     else if (/^\/jang\/\d+$/.test(r) && +r.slice(6) >= 1 && +r.slice(6) <= 60) html = pageJang(+r.slice(6));
     else if (r === '/compte') html = pageCompte();
@@ -322,6 +322,15 @@
   // ---------- mensualité ----------
   function docPaie(g, an) { return g + '_' + an; }
   function lignes(g, an) { return ((S.paiements[docPaie(g, an)] || {}).lignes || []).slice(); }
+  // La mensualité est fermée tant qu'un responsable ne l'a pas ouverte (réglage gardé dans le document « affiche »).
+  function mensOuverte() { return C('affiche').mensOuvert === true; }
+  function pageMens() {
+    var h = '<h1 class="a">Mensualité</h1>';
+    if (mensOuverte()) return h + (S.admin ? '<div class="row a" style="margin-bottom:10px"><button class="btn ligne petit" data-act="mensbascule">🔒 Tëj mensualité bi</button></div>' : '') + panneauMens();
+    return h + '<section class="card ferme a"><div class="cadenas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>' +
+      '<h2>Mensualité bi tëj na</h2><p class="muted">Dina ubbiku bu ndigal bi ñëwee. Jërëjëf ci sa muñ.</p>' +
+      (S.admin ? '<button class="btn" data-act="mensbascule">Ubbi mensualité bi</button>' : '') + '</section>';
+  }
   function panneauMens() {
     var g = S.groupe, an = S.annee, l = lignes(g, an), mt = (S.paiements[docPaie(g, an)] || {}).montant || MENS;
     var h = '<section class="card a"><h2 style="margin-top:0">Mensualité · ' + F(mt) + ' ci weer wu nekk</h2>' +
@@ -616,6 +625,9 @@
       }).then(function () { xibaarStatut(k, nx); }); return;
       case 'xibadd': return editerXibaar();
       case 'xibdel': var id = b.getAttribute('data-id'); if (confirm('Far xibaar bii ?')) sauver('xibaar', { items: (C('xibaar').items || []).filter(function (x) { return x.id !== id; }) }); return;
+      case 'mensbascule': var ouv = !mensOuverte();
+        if (confirm(ouv ? 'Ubbi mensualité bi ? Ñépp dinañu gis tableau bi.' : 'Tëj mensualité bi ? Kenn du ko gis ba nga ubbiwaat ko.')) sauver('affiche', { mensOuvert: ouv }).then(function () { toast(ouv ? 'Mensualité bi ubbiku na' : 'Mensualité bi tëj na'); });
+        return;
       case 'madd': return editerNomMens(null);
       case 'mnom': return editerNomMens(i);
       case 'mimport': return importerMembres();
